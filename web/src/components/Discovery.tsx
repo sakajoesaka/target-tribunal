@@ -26,13 +26,13 @@ export function Discovery({ trial, onEnter, onCancel }: { trial: TrialState; onE
       <div style={{ height: 744, display: "flex", gap: 24, padding: 24 }}>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-            <h1 className="pixel" style={{ margin: 0, fontSize: 16 }}>
+            <h1 className="pixel" style={{ margin: 0, fontSize: 16, lineHeight: "26px" }}>
               {ready ? "The investigators have reported" : "The investigators are gathering evidence"}
             </h1>
-            <span className="muted" style={{ fontSize: 22 }}>Each reads only their own slice</span>
+            <span className="muted" style={{ fontSize: 22 }}>Each expert only sees evidence from their own field</span>
           </div>
           <div style={{ flex: 1, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 16 }}>
-            {INVESTIGATORS.map((k) => {
+            {INVESTIGATORS.map((k, idx) => {
               const report = trial.reports[k];
               const working = trial.investigating === k;
               const status = report ? "Report filed" : working ? "Working" : trial.case ? "Waiting" : "Fetching data";
@@ -41,7 +41,12 @@ export function Discovery({ trial, onEnter, onCancel }: { trial: TrialState; onE
                 <article key={k} className="panel" style={{ borderColor: working ? "var(--judge)" : "var(--panel-2)", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
                   <div style={{ display: "flex", gap: 16, alignItems: "flex-end" }}>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                      <div className={working ? "bob" : undefined}><Sprite who={k} px={5} /></div>
+                      <div style={{ position: "relative" }}>
+                        <div className={working ? "busy" : "idle"} style={{ animationDelay: working ? undefined : `${-idx * 0.8}s` }}>
+                          <Sprite who={k} px={5} />
+                        </div>
+                        {working && <div className="thought" aria-hidden="true"><span /><span /><span /></div>}
+                      </div>
                       <div aria-hidden="true" style={{ width: 112, height: 20, background: "var(--wood)", borderTop: "6px solid var(--wood-hi)" }} />
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1, minWidth: 0 }}>
@@ -56,6 +61,16 @@ export function Discovery({ trial, onEnter, onCancel }: { trial: TrialState; onE
                       <div key={i} style={{ height: 14, background: i < filled ? (report ? "var(--verified)" : "var(--judge)") : "var(--panel-2)" }} />
                     ))}
                   </div>
+                  <div style={{ flex: 1, minHeight: 0, overflow: "hidden", borderLeft: "4px solid var(--panel-2)", paddingLeft: 12 }}>
+                    {report ? (
+                      <span style={{ fontSize: 20, lineHeight: "21px", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                        <span className="pixel" style={{ fontSize: 8, color: "var(--witness)" }}>Key finding </span>
+                        {report.findings[0]?.statement ?? report.summary}
+                      </span>
+                    ) : (
+                      <span className="muted" style={{ fontSize: 20 }}>{working ? "Reading the evidence…" : "Waiting for their turn"}</span>
+                    )}
+                  </div>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <span style={{ fontSize: 22 }}>{report ? `${report.findings.length} findings` : "…"}</span>
                     <span className="pixel" style={{ fontSize: 10, color: "var(--ink)", background: report ? "var(--verified)" : working ? "var(--judge)" : "var(--muted)", padding: "5px 8px" }}>{status}</span>
@@ -66,7 +81,7 @@ export function Discovery({ trial, onEnter, onCancel }: { trial: TrialState; onE
           </div>
         </div>
 
-        <aside aria-label="Case log" style={{ width: 420, flex: "none", display: "flex", flexDirection: "column", gap: 16 }}>
+        <aside aria-label="Case log" style={{ width: 460, flex: "none", display: "flex", flexDirection: "column", gap: 16 }}>
           <div aria-live="polite" style={{ flex: 1, background: "var(--ink-deep)", border: "4px solid var(--line)", padding: 16, display: "flex", flexDirection: "column", gap: 6, overflow: "hidden", justifyContent: "flex-end" }}>
             <span className="pixel" style={{ fontSize: 10, color: "var(--verified)", marginBottom: "auto" }}>Case log</span>
             {trial.logs.slice(-14).map((l, i) => (

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { TrialRequest } from "@/lib/stream";
-import { Sprite } from "./Sprite";
+import { Starfield } from "./Starfield";
 
 const MODES = [
   { id: "target", title: "Target on trial", desc: "A gene + a disease. Should we start a program?", ready: true },
@@ -32,16 +32,14 @@ export function Intake({ health, error, busy, onStart, onDemo }: Props) {
   };
 
   return (
-    <div style={{ height: 800, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 36, position: "relative" }}>
-      {[[120, 60, 4], [260, 150, 4], [1080, 80, 4], [1180, 190, 4], [980, 40, 8]].map(([l, t, s], i) => (
-        <span key={i} aria-hidden="true" style={{ position: "absolute", left: l, top: t, width: s, height: s, background: i === 4 ? "var(--text)" : "var(--line)" }} />
-      ))}
-      <h1 className="pixel" style={{ margin: 0, fontSize: 40, lineHeight: "52px", color: "var(--judge)", textShadow: "4px 4px 0 var(--wood)" }}>
+    <div style={{ height: 800, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative" }}>
+      <Starfield count={80} seed={3} />
+      <h1 className="pixel" style={{ position: "relative", margin: 0, fontSize: 40, lineHeight: "52px", color: "var(--judge)", textShadow: "4px 4px 0 var(--wood)" }}>
         Target Tribunal
       </h1>
-      <p className="muted" style={{ margin: "10px 0 0", fontSize: 28 }}>A courtroom for drug targets. Real evidence, real arguments, one verdict.</p>
+      <p className="muted" style={{ position: "relative", margin: "10px 0 0", fontSize: 28 }}>A courtroom for drug targets. Real evidence, real arguments, one verdict.</p>
 
-      <form onSubmit={submit} className="panel" style={{ marginTop: 24, width: 960, boxShadow: "8px 8px 0 #000", padding: 24, display: "flex", flexDirection: "column", gap: 18 }}>
+      <form onSubmit={submit} className="panel" style={{ position: "relative", marginTop: 28, width: 960, boxShadow: "8px 8px 0 #000", padding: 24, display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <h2 className="pixel" style={{ margin: 0, fontSize: 14 }}>File a case</h2>
           <button type="button" className="btn btn-ghost" onClick={onDemo}>▶ Watch a recorded trial: PCSK9</button>
@@ -50,11 +48,13 @@ export function Intake({ health, error, busy, onStart, onDemo }: Props) {
         <div role="radiogroup" aria-label="Case type" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12 }}>
           {MODES.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={m.id === "target"} disabled={!m.ready} className="mode">
-              <span style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
-                <span className="pixel" style={{ fontSize: 10, lineHeight: "14px", color: m.ready ? "var(--judge)" : "var(--text)" }}>{m.title}</span>
-                {!m.ready && <span className="pixel" style={{ fontSize: 8, color: "var(--ink)", background: "var(--muted)", padding: "3px 5px", height: "fit-content" }}>Soon</span>}
-              </span>
+              <span className="pixel" style={{ fontSize: 10, lineHeight: "14px", color: m.ready ? "var(--judge)" : "var(--text)" }}>{m.title}</span>
               <span className="muted" style={{ fontSize: 20, lineHeight: "20px" }}>{m.desc}</span>
+              {!m.ready && (
+                <span className="pixel" style={{ marginTop: "auto", alignSelf: "flex-start", whiteSpace: "nowrap", fontSize: 8, color: "var(--ink)", background: "var(--muted)", padding: "4px 6px" }}>
+                  Coming soon
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -102,14 +102,6 @@ export function Intake({ health, error, busy, onStart, onDemo }: Props) {
         </div>
       </form>
 
-      <div style={{ marginTop: 26, display: "flex", alignItems: "flex-end", gap: 28 }}>
-        {([["bull", 5, "var(--bull)"], ["biologist", 4], ["geneticist", 4], ["judge", 6, "var(--judge)"], ["chemist", 4], ["clinician", 4], ["bear", 5, "var(--bear)"]] as const).map(([who, px, color]) => (
-          <div key={who} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-            <Sprite who={who} px={px} decorative />
-            <span className="pixel" style={{ fontSize: 8, color: color ?? "var(--muted)" }}>{who}</span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

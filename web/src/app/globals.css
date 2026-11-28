@@ -33,8 +33,9 @@ a { color: var(--judge); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- stage: fixed 1280x800 game screen, scaled to fit ---------- */
-.viewport { position: fixed; inset: 0; display: grid; place-items: center; background: var(--ink-deep); }
-.stage { width: 1280px; height: 800px; flex: none; transform-origin: center; position: relative; overflow: hidden; background: var(--ink); }
+.viewport { position: fixed; inset: 0; display: grid; place-items: center; background: var(--ink-deep); overflow: hidden; }
+.viewport > .starfield { opacity: 0.7; }
+.stage { width: 1280px; height: 800px; flex: none; transform-origin: center; position: relative; overflow: hidden; background: var(--ink); box-shadow: 0 0 0 4px var(--outline), 0 0 60px rgba(0, 0, 0, 0.6); }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -96,7 +97,7 @@ a { color: var(--judge); }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .pulse { animation: pulse 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .bob, .blink, .pulse { animation: none; }
+  .bob, .blink, .pulse, .idle, .busy, .cheer, .star-layer, .twinkle, .shooting-star, .cloud, .moon { animation: none; }
   .stamp, .slam { animation-duration: 1ms !important; }
 }
 
@@ -110,18 +111,85 @@ a { color: var(--judge); }
 
 .scene { position: relative; height: 452px; overflow: hidden; contain: strict; background: var(--panel-2); border-top: 4px solid var(--outline); border-bottom: 4px solid var(--outline); }
 .wall { position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, transparent 0 92px, #241f3c 92px 96px); }
-.window { position: absolute; top: 40px; width: 80px; height: 120px; background: #141938; border: 4px solid var(--wood-lo); }
-.window::before { content: ""; position: absolute; left: 34px; top: 0; bottom: 0; width: 4px; background: var(--wood-lo); }
-.window::after { content: ""; position: absolute; left: 0; right: 0; top: 54px; height: 4px; background: var(--wood-lo); }
-.star { position: absolute; width: 4px; height: 4px; background: var(--muted); }
+.scene-inner { position: absolute; top: 0; bottom: 0; left: 50%; width: 944px; margin-left: -472px; }
+.window { position: absolute; top: 40px; width: 80px; height: 120px; background: #141938; border: 4px solid var(--wood-lo); overflow: hidden; }
+.window .mullion-v { position: absolute; z-index: 2; left: 34px; top: 0; bottom: 0; width: 4px; background: var(--wood-lo); }
+.window .mullion-h { position: absolute; z-index: 2; left: 0; right: 0; top: 54px; height: 4px; background: var(--wood-lo); }
+.window .starfield { z-index: 0; }
+/* pixel full moon: an octagon with two craters, softly glowing */
+.moon {
+  position: absolute; z-index: 1; left: 8px; top: 8px; width: 20px; height: 20px; background: #f2ecdc;
+  clip-path: polygon(20% 0, 80% 0, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0 80%, 0 20%);
+  animation: glow 4s ease-in-out infinite;
+}
+.moon::before, .moon::after { content: ""; position: absolute; background: #cfc6ae; }
+.moon::before { left: 4px; top: 8px; width: 4px; height: 4px; }
+.moon::after { left: 12px; top: 4px; width: 4px; height: 4px; }
+@keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+.cloud {
+  position: absolute; z-index: 1; left: 0; width: 24px; height: 8px; background: #2f3563;
+  box-shadow: 8px -8px 0 #2f3563, 16px -8px 0 #2f3563, 32px 0 0 #2f3563, 8px 0 0 #2f3563;
+  animation: cloud linear infinite; will-change: transform;
+}
+@keyframes cloud { from { transform: translate3d(-60px, 0, 0); } to { transform: translate3d(110px, 0, 0); } }
 .plaque { position: absolute; left: 340px; top: 8px; width: 264px; height: 28px; display: grid; place-items: center; background: var(--wood-lo); border: 4px solid var(--wood-hi); font-size: 10px; color: var(--judge); }
+
+/* witness stand: four equal seats behind an evenly posted rail */
+.witness-stand { position: absolute; left: 292px; top: 288px; width: 360px; }
+.witness-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; height: 64px; }
+.witness-rail {
+  position: relative; z-index: 1; margin-top: -24px; height: 44px; display: flex; justify-content: space-between;
+  border-top: 8px solid var(--wood-hi); border-bottom: 8px solid var(--wood-hi); background: rgba(58, 36, 20, 0.35);
+}
+.witness-rail > span { width: 8px; background: var(--wood); box-shadow: inset -2px 0 0 var(--wood-lo); }
+
+/* ---------- starfield (transform/opacity only) ---------- */
+.starfield { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.star-layer { position: absolute; inset: 0; will-change: transform; }
+.star-layer-0 { animation: drift 260s linear infinite; }
+.star-layer-1 { animation: drift 150s linear infinite; }
+.star-tile { position: absolute; top: 0; width: 100%; height: 100%; }
+.twinkle { position: absolute; animation: twinkle ease-in-out infinite; }
+@keyframes drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-100%, 0, 0); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.shooting-star {
+  position: absolute; left: 72%; top: 10%; width: 90px; height: 2px; opacity: 0;
+  background: linear-gradient(90deg, transparent, #fff); animation: shoot 11s ease-in 4s infinite; will-change: transform, opacity;
+}
+@keyframes shoot {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(160deg); }
+  2% { opacity: 1; }
+  9% { opacity: 0; transform: translate3d(-460px, 170px, 0) rotate(160deg); }
+  100% { opacity: 0; transform: translate3d(-460px, 170px, 0) rotate(160deg); }
+}
+
+/* ---------- investigators: idle life ---------- */
+@keyframes idle { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 30% { transform: translate3d(0, -3px, 0) rotate(-2deg); } 65% { transform: translate3d(0, -1px, 0) rotate(2deg); } }
+.idle { animation: idle 3.2s ease-in-out infinite; will-change: transform; transform-origin: 50% 100%; }
+@keyframes busy { 0%, 100% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(-2px, -6px, 0); } 50% { transform: translate3d(0, 0, 0); } 75% { transform: translate3d(2px, -6px, 0); } }
+.busy { animation: busy 0.7s ease-in-out infinite; will-change: transform; }
+@keyframes cheer { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 40% { transform: translate3d(0, -10px, 0) scale(1.06); } }
+.cheer { animation: cheer 0.6s ease-out 2; }
+.thought { position: absolute; top: -18px; right: -6px; display: flex; gap: 3px; }
+.thought > span { width: 6px; height: 6px; background: var(--judge); animation: twinkle 0.9s ease-in-out infinite; }
+.thought > span:nth-child(2) { animation-delay: 0.15s; }
+.thought > span:nth-child(3) { animation-delay: 0.3s; }
+
+/* ---------- pixel scrollbars (replace the macOS overlay scrollbar) ---------- */
+.pixel-scroll::-webkit-scrollbar { width: 14px; height: 14px; }
+.pixel-scroll::-webkit-scrollbar-track { background: var(--ink); border-left: 2px solid var(--panel-2); }
+.pixel-scroll::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--ink); box-shadow: inset -3px -3px 0 #352f55, inset 3px 3px 0 #6a5f9a; }
+.pixel-scroll::-webkit-scrollbar-thumb:hover { background: var(--judge); box-shadow: inset -3px -3px 0 #b08600, inset 3px 3px 0 #ffe27a; }
+.pixel-scroll::-webkit-scrollbar-button { display: none; }
+@supports not selector(::-webkit-scrollbar) {
+  .pixel-scroll { scrollbar-color: var(--line) var(--ink); scrollbar-width: auto; }
+}
 .floor { position: absolute; left: 0; right: 0; top: 300px; bottom: 0; background: #3a2414; border-top: 8px solid var(--wood-hi); }
 .spot {
   position: absolute; top: 0; left: 0; width: 220px; background: rgba(255, 236, 170, 0.12);
   clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); transition: transform 260ms var(--ease); will-change: transform;
 }
 .wood { position: absolute; background: var(--wood); border: 4px solid var(--wood-lo); border-top: 12px solid var(--wood-hi); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-.railing { position: absolute; left: 300px; top: 336px; width: 344px; height: 40px; border-top: 8px solid var(--wood-hi); border-bottom: 8px solid var(--wood-hi); background-image: repeating-linear-gradient(90deg, var(--wood) 0 8px, transparent 8px 40px); }
 .stamp {
   position: absolute; left: 50%; top: 236px; padding: 10px 18px; background: var(--ink); border: 4px solid currentColor;
   box-shadow: 4px 4px 0 #000; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 440px;

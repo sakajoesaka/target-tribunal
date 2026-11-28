@@ -101,23 +101,27 @@ def _rgba(hex_: str) -> bytes:
     return bytes(int(h[i:i + 2], 16) for i in (0, 2, 4)) + b"\xff"
 
 
-def render(rows: list[str], palette: dict[str, str]) -> bytes:
+def render(rows: list[str], palette: dict[str, str], scale: int = 1) -> bytes:
+    """16x16 PNG, optionally upscaled with nearest-neighbour (crisp in PDFs, which smooth small images)."""
     pal = {"k": OUTLINE, **palette}
     raw = b""
     for row in rows:
         row = row.ljust(16, ".")[:16]
-        raw += b"\x00" + b"".join(b"\x00\x00\x00\x00" if ch == "." else _rgba(pal[ch]) for ch in row)
+        line = b"".join((b"\x00\x00\x00\x00" if ch == "." else _rgba(pal[ch])) * scale for ch in row)
+        raw += (b"\x00" + line) * scale
 
     def chunk(kind: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
 
-    ihdr = struct.pack(">IIBBBBB", 16, len(rows), 8, 6, 0, 0, 0)  # 8-bit RGBA
+    ihdr = struct.pack(">IIBBBBB", 16 * scale, len(rows) * scale, 8, 6, 0, 0, 0)  # 8-bit RGBA
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
 if __name__ == "__main__":
     out = Path(__file__).parent / "sprites"
-    out.mkdir(exist_ok=True)
+    large = out / "large"
+    large.mkdir(parents=True, exist_ok=True)
     for who, (rows, palette) in SPRITES.items():
         (out / f"{who}.png").write_bytes(render(rows, palette))
-        print(f"wrote {out / who}.png")
+        (large / f"{who}.png").write_bytes(render(rows, palette, scale=16))  # 256x256 for the PDF report
+        print(f"wrote {who}.png (16px) and large/{who}.png (256px)")

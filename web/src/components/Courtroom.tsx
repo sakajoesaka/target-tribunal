@@ -5,6 +5,7 @@ import { meterAt, waitingOn, type Beat } from "@/lib/beats";
 import { CAST, CATEGORY_COLOR, type Who } from "@/lib/cast";
 import type { TrialState } from "@/lib/types";
 import { Sprite } from "./Sprite";
+import { Starfield } from "./Starfield";
 import { Hud } from "./Stage";
 
 const STAMP_COLOR = {
@@ -130,7 +131,7 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
       </div>
 
       <div style={{ display: "flex", height: 700 }}>
-        <div style={{ width: 944, display: "flex", flexDirection: "column" }}>
+        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           <Scene speaker={beat.who} beat={beat} />
 
           <div className="dialogue-wrap">
@@ -186,7 +187,23 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
   );
 }
 
-const STAGE_SPOTS: Who[] = ["biologist", "geneticist", "chemist", "clinician"];
+const WITNESSES: Who[] = ["biologist", "geneticist", "chemist", "clinician"];
+
+const PLAQUE: Record<string, string> = { Opening: "Court in session", Witnesses: "Witness testimony", Verdict: "Closing" };
+const plaqueText = (phase: string) => PLAQUE[phase] ?? phase.replace(/Round (\d+)\/(\d+)/, "Round $1 of $2");
+
+/** A courtroom window onto an animated night sky. */
+function SkyWindow({ left, moon, seed }: { left: number; moon?: boolean; seed: number }) {
+  return (
+    <div className="window" aria-hidden="true" style={{ left }}>
+      <Starfield count={10} seed={seed} shooting={false} />
+      {moon && <span className="moon" />}
+      <span className="cloud" style={{ top: moon ? 70 : 36, animationDuration: `${moon ? 26 : 19}s`, animationDelay: `${-seed % 17}s` }} />
+      <span className="mullion-v" />
+      <span className="mullion-h" />
+    </div>
+  );
+}
 
 /** The courtroom picture. Memoised on speaker + beat so typing doesn't re-render it. */
 const Scene = memo(function Scene({ speaker, beat }: { speaker: Who; beat: Beat }) {
@@ -196,45 +213,46 @@ const Scene = memo(function Scene({ speaker, beat }: { speaker: Who; beat: Beat 
   return (
     <div className="scene">
       <div className="wall" aria-hidden="true" />
-      <div className="window" aria-hidden="true" style={{ left: 64 }}>
-        <span className="star" style={{ left: 52, top: 22 }} /><span className="star" style={{ left: 12, top: 78 }} />
-      </div>
-      <div className="window" aria-hidden="true" style={{ left: 800 }}>
-        <span className="star" style={{ left: 50, top: 14 }} /><span className="star" style={{ left: 16, top: 30 }} />
-      </div>
-      <div className="plaque pixel">In evidence we trust</div>
       <div className="floor" aria-hidden="true" />
-      <div className="spot" aria-hidden="true" style={{ height: spot.h, transform: `translateX(${spot.left}px)` }} />
+      {/* the courtroom itself stays 944px wide and centred, however wide the screen is */}
+      <div className="scene-inner">
+        <SkyWindow left={64} seed={11} moon />
+        <SkyWindow left={800} seed={23} />
+        <div className="plaque pixel" aria-label={`Stage of the trial: ${plaqueText(beat.phase)}`}>{plaqueText(beat.phase)}</div>
+        <div className="spot" aria-hidden="true" style={{ height: spot.h, transform: `translateX(${spot.left}px)` }} />
 
-      <div className={cls("judge")} style={{ position: "absolute", left: 416, top: 40 }}><Sprite who="judge" px={7} /></div>
-      <div className="wood" style={{ left: 272, top: 136, width: 400, height: 112 }}>
-        <span className="pixel" style={{ fontSize: 10, background: "var(--wood-lo)", padding: "8px 12px" }}>The Hon. Judge Owl</span>
-      </div>
-
-      <div className={cls("bull")} style={{ position: "absolute", left: 96, top: 184 }}><Sprite who="bull" px={8} /></div>
-      <div className="wood" style={{ left: 72, top: 300, width: 176, height: 120 }}>
-        <span className="pixel" style={{ fontSize: 12, color: "var(--ink)", background: "var(--bull)", padding: "6px 10px" }}>Bull</span>
-        <span style={{ fontSize: 20 }}>for the program</span>
-      </div>
-
-      <div className={cls("bear")} style={{ position: "absolute", left: 720, top: 184 }}><Sprite who="bear" px={8} /></div>
-      <div className="wood" style={{ left: 696, top: 300, width: 176, height: 120 }}>
-        <span className="pixel" style={{ fontSize: 12, color: "var(--ink)", background: "var(--bear)", padding: "6px 10px" }}>Bear</span>
-        <span style={{ fontSize: 20 }}>against</span>
-      </div>
-
-      <div style={{ position: "absolute", left: 320, top: 288, display: "flex", gap: 16 }}>
-        {STAGE_SPOTS.map((w) => <div key={w} className={cls(w)}><Sprite who={w} px={4} /></div>)}
-      </div>
-      <div className="railing" aria-hidden="true" />
-      <div className="pixel muted" style={{ position: "absolute", left: 300, top: 392, width: 344, textAlign: "center", fontSize: 10 }}>Expert witnesses</div>
-
-      {s && (
-        <div key={beat.key} className="stamp" role="status" style={{ color: STAMP_COLOR[s.kind] }}>
-          <span className="pixel" style={{ fontSize: 16 }}>{s.label}</span>
-          <span style={{ fontSize: 20, lineHeight: "20px", color: "var(--text)", textAlign: "center" }}>{s.detail}</span>
+        <div className={cls("judge")} style={{ position: "absolute", left: 416, top: 40 }}><Sprite who="judge" px={7} /></div>
+        <div className="wood" style={{ left: 272, top: 136, width: 400, height: 112 }}>
+          <span className="pixel" style={{ fontSize: 10, background: "var(--wood-lo)", padding: "8px 12px" }}>The Hon. Judge Owl</span>
         </div>
-      )}
+
+        <div className={cls("bull")} style={{ position: "absolute", left: 96, top: 184 }}><Sprite who="bull" px={8} /></div>
+        <div className="wood" style={{ left: 72, top: 300, width: 176, height: 120 }}>
+          <span className="pixel" style={{ fontSize: 12, color: "var(--ink)", background: "var(--bull)", padding: "6px 10px" }}>Bull</span>
+          <span style={{ fontSize: 20 }}>for the program</span>
+        </div>
+
+        <div className={cls("bear")} style={{ position: "absolute", left: 720, top: 184 }}><Sprite who="bear" px={8} /></div>
+        <div className="wood" style={{ left: 696, top: 300, width: 176, height: 120 }}>
+          <span className="pixel" style={{ fontSize: 12, color: "var(--ink)", background: "var(--bear)", padding: "6px 10px" }}>Bear</span>
+          <span style={{ fontSize: 20 }}>against</span>
+        </div>
+
+        <div className="witness-stand">
+          <div className="witness-row">
+            {WITNESSES.map((w) => <div key={w} className={cls(w)}><Sprite who={w} px={4} /></div>)}
+          </div>
+          <div className="witness-rail" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <span key={i} />)}</div>
+          <div className="pixel muted" style={{ marginTop: 8, textAlign: "center", fontSize: 10 }}>Expert witnesses</div>
+        </div>
+
+        {s && (
+          <div key={beat.key} className="stamp" role="status" style={{ color: STAMP_COLOR[s.kind] }}>
+            <span className="pixel" style={{ fontSize: 16 }}>{s.label}</span>
+            <span style={{ fontSize: 20, lineHeight: "20px", color: "var(--text)", textAlign: "center" }}>{s.detail}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 });
@@ -253,7 +271,7 @@ const Locker = memo(function Locker({ trial, hot }: { trial: TrialState; hot: Se
         <span className="pixel" style={{ fontSize: 12, color: "var(--judge)" }}>Evidence locker</span>
         <span className="muted" style={{ fontSize: 20 }}>Cited exhibits rise to the top</span>
       </div>
-      <div className="locker-list">
+      <div className="locker-list pixel-scroll">
         {list.map((e) => (
           <div key={e.id} className={`exhibit${hot.has(e.id) ? " hot" : ""}`}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>

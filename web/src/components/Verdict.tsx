@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { Scorecard, TrialState } from "@/lib/types";
 import { Sprite } from "./Sprite";
 import { Hud } from "./Stage";
@@ -24,19 +25,24 @@ function firstSentences(text: string, n: number) {
 }
 
 export function Verdict({ trial, onReplay, onNew }: { trial: TrialState; onReplay: () => void; onNew: () => void }) {
+  const [pdfState, setPdfState] = useState<"idle" | "busy" | "error">("idle");
   const v = trial.verdict;
   if (!v || !trial.case) return null;
   const d = DECISION[v.decision];
   const conf = Math.round(v.confidence * 100);
   const decisive = [...new Set(v.decisive_points.flatMap((p) => p.evidence_ids))].slice(0, 10);
 
-  const download = () => {
-    const blob = new Blob([JSON.stringify(trial.run, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `tribunal-${trial.case!.target_symbol.toLowerCase()}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+  const download = async () => {
+    if (!trial.run || pdfState === "busy") return;
+    setPdfState("busy");
+    try {
+      const { downloadReport } = await import("@/lib/report-pdf"); // the PDF library loads only when needed
+      await downloadReport(trial.run);
+      setPdfState("idle");
+    } catch (e) {
+      console.error(e);
+      setPdfState("error");
+    }
   };
 
   return (
@@ -70,15 +76,17 @@ export function Verdict({ trial, onReplay, onNew }: { trial: TrialState; onRepla
             </div>
           </div>
 
-          <div className="panel" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8, minHeight: 0, overflow: "auto" }}>
+          <div className="panel pixel-scroll" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8, minHeight: 0, overflow: "auto" }}>
             <span className="pixel" style={{ fontSize: 10, color: "var(--judge)" }}>The court finds</span>
             <p style={{ margin: 0, fontSize: 23, lineHeight: "23px" }}>{firstSentences(v.rationale, 3)}</p>
           </div>
 
           <div style={{ display: "flex", gap: 12, marginTop: "auto" }}>
-            <button type="button" className="btn btn-ghost" style={{ fontSize: 10 }} onClick={onReplay}>◀ Replay trial</button>
+            <button type="button" className="btn btn-ghost" style={{ fontSize: 10 }} onClick={onReplay}>◀ Replay</button>
             <button type="button" className="btn btn-ghost" style={{ fontSize: 10 }} onClick={onNew}>New case</button>
-            <button type="button" className="btn btn-primary" style={{ fontSize: 10, flex: 1 }} onClick={download}>Download report</button>
+            <button type="button" className="btn btn-primary" style={{ fontSize: 10, flex: 1 }} onClick={download} disabled={pdfState === "busy"} aria-live="polite">
+              {pdfState === "busy" ? "Preparing…" : pdfState === "error" ? "Retry PDF" : "▼ PDF report"}
+            </button>
           </div>
         </section>
 
@@ -115,7 +123,7 @@ export function Verdict({ trial, onReplay, onNew }: { trial: TrialState; onRepla
             ))}
           </div>
 
-          <div style={{ flex: 1, minHeight: 0, overflow: "auto", background: "var(--panel)", border: "4px dashed var(--judge)", padding: "14px 18px", display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="pixel-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto", background: "var(--panel)", border: "4px dashed var(--judge)", padding: "14px 18px", display: "flex", flexDirection: "column", gap: 8 }}>
             <span className="pixel" style={{ fontSize: 10, color: "var(--judge)" }}>Grounds for appeal: evidence that would flip this</span>
             {v.what_would_change_my_mind.slice(0, 2).map((x, i) => <span key={i} style={{ fontSize: 20, lineHeight: "20px" }}>▸ {x}</span>)}
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: "auto", paddingTop: 4 }}>
