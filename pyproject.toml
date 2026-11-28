@@ -1,0 +1,30 @@
+[project]
+name = "target-tribunal"
+version = "0.1.0"
+description = "Multi-agent drug target tribunal: investigators gather evidence, a Bull and Bear debate, a Judge decides."
+readme = "README.md"
+authors = [
+    { name = "sakajoesaka", email = "joe.sissons.24@ucl.ac.uk" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "google-genai>=3.6.1",
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+tribunal = "target_tribunal.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "uvicorn>=0.55.0",
+]

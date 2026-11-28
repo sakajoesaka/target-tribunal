@@ -1,0 +1,123 @@
+"""Render the Target Tribunal cast to 16x16 PNGs (no dependencies).
+
+    uv run python design/sprites.py      -> design/sprites/<who>.png
+
+Each sprite is one tiny image; the browser scales it with
+`image-rendering: pixelated`, which is far cheaper than drawing 256 elements.
+"""
+
+from __future__ import annotations
+
+import struct
+import zlib
+from pathlib import Path
+
+OUTLINE = "#120f1c"
+
+SCI = [
+    "................",
+    ".....kkkkkk.....",
+    "....khhhhhhk....",
+    "...khhhhhhhhk...",
+    "...kffffffffk...",
+    "...kfkffffkfk...",
+    "...kffffffffk...",
+    "....kffmmffk....",
+    ".....kffffk.....",
+    "...kWWWWWWWWk...",
+    "..kWWWWccWWWWk..",
+    "..kWWWWccWWWWk..",
+    "..kWWWWWWWWWWk..",
+    "..kWWWWWWWWWWk..",
+    "...kkkkkkkkkk...",
+    "................",
+]
+GOGGLES = SCI[:5] + ["...kGGGffGGGk..."] + SCI[6:]
+
+SPRITES: dict[str, tuple[list[str], dict[str, str]]] = {
+    "judge": ([
+        "................",
+        "..k..........k..",
+        "..kk........kk..",
+        "..kbkkkkkkkkbk..",
+        "..kbbbbbbbbbbk..",
+        ".kbwwwbbbbwwwbk.",
+        ".kbwkwbyybwkwbk.",
+        ".kbwwwbyybwwwbk.",
+        ".kbbbbbyybbbbbk.",
+        ".kRRRRbbbbRRRRk.",
+        ".kRRRRRwwRRRRRk.",
+        ".kRRRRRwwRRRRRk.",
+        ".kRRRRRwwRRRRRk.",
+        ".kRRRRRRRRRRRRk.",
+        "..kkkkkkkkkkkk..",
+        "................",
+    ], {"b": "#8b6b4e", "w": "#f2ecdc", "y": "#ffd23f", "R": "#2d2640"}),
+    "bull": ([
+        "................",
+        ".h............h.",
+        ".hh..........hh.",
+        "..hhkkkkkkkkhh..",
+        "...kbbbbbbbbk...",
+        "..kbbbbbbbbbbk..",
+        "..kbwkbbbbkwbk..",
+        "..kbbbbbbbbbbk..",
+        "..kbbppppppbbk..",
+        "..kbpnppppnpbk..",
+        "...kbppppppbk...",
+        "..kSSSSttSSSSk..",
+        ".kSSSSSttSSSSSk.",
+        ".kSSSSSttSSSSSk.",
+        ".kSSSSSSSSSSSSk.",
+        "..kkkkkkkkkkkk..",
+    ], {"h": "#f2e2c4", "b": "#4cc9f0", "p": "#a7e8f8", "n": "#120f1c", "w": "#ffffff", "S": "#1f2a4a", "t": "#ffd23f"}),
+    "bear": ([
+        "................",
+        "..kk........kk..",
+        ".koak......kaok.",
+        ".kookkkkkkkkook.",
+        "..kooooooooook..",
+        "..kgggoooogggk..",
+        "..kgwgkkkkgwgk..",
+        "..kgggoooogggk..",
+        "..kooooooooook..",
+        "..koooommooook..",
+        "..kooommmmoook..",
+        "...koommmmook...",
+        "..kSSSSttSSSSk..",
+        ".kSSSSSttSSSSSk.",
+        ".kSSSSSSSSSSSSk.",
+        "..kkkkkkkkkkkk..",
+    ], {"o": "#ff9f43", "a": "#ffd3a8", "g": "#3a2f4a", "w": "#cfe8ff", "m": "#ffd3a8", "S": "#5a2b3c", "t": "#f2ecdc"}),
+    "biologist": (SCI, {"h": "#3b2a1a", "f": "#f1c27d", "m": "#c97b5a", "W": "#f2ecdc", "c": "#8ee08e"}),
+    "geneticist": (SCI, {"h": "#b388ff", "f": "#8d5524", "m": "#5e3517", "W": "#f2ecdc", "c": "#b388ff"}),
+    "chemist": (GOGGLES, {"h": "#e8e8e8", "f": "#e0ac69", "m": "#a66a3f", "W": "#f2ecdc", "c": "#ff6b81", "G": "#4cc9f0"}),
+    "clinician": (SCI, {"h": "#1a1a1a", "f": "#c68642", "m": "#7a4a26", "W": "#5fb3a5", "c": "#2a6f66"}),
+}
+
+
+def _rgba(hex_: str) -> bytes:
+    h = hex_.lstrip("#")
+    return bytes(int(h[i:i + 2], 16) for i in (0, 2, 4)) + b"\xff"
+
+
+def render(rows: list[str], palette: dict[str, str]) -> bytes:
+    pal = {"k": OUTLINE, **palette}
+    raw = b""
+    for row in rows:
+        row = row.ljust(16, ".")[:16]
+        raw += b"\x00" + b"".join(b"\x00\x00\x00\x00" if ch == "." else _rgba(pal[ch]) for ch in row)
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", 16, len(rows), 8, 6, 0, 0, 0)  # 8-bit RGBA
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+
+
+if __name__ == "__main__":
+    out = Path(__file__).parent / "sprites"
+    out.mkdir(exist_ok=True)
+    for who, (rows, palette) in SPRITES.items():
+        (out / f"{who}.png").write_bytes(render(rows, palette))
+        print(f"wrote {out / who}.png")

@@ -1,0 +1,1191 @@
+{
+  "case_file": {
+    "case": {
+      "target_symbol": "PCSK9",
+      "target_id": "ENSG00000169174",
+      "target_name": "proprotein convertase subtilisin/kexin type 9",
+      "disease": "Hypercholesterolemia"
+    },
+    "evidence": [
+      {
+        "id": "BIO-1",
+        "category": "biology",
+        "source": "Open Targets",
+        "statement": "Function of PCSK9 (UniProt via Open Targets): Crucial player in the regulation of plasma cholesterol homeostasis. Binds to low-density lipid receptor family members: low density lipoprotein receptor (LDLR), very low density lipoprotein receptor (VLDLR), apolipoprotein E receptor (LRP1/APOER) and apolipoprotein receptor 2 (LRP8/APOER2), and promotes their degradation in intracellular acidic compartments (PubMed:18039658). Acts via a non- proteolytic mechanism to enhance the degradation of the hepatic LDLR through a clathrin LDLRAP1/ARH-mediated pathway. May prevent the recycling of LDLR from endosomes to the cell surface or direct it to lysosomes for degradation. Can induce ubiquitination of LDLR leading to its subsequent degradation (PubMed:17461796, PubMed:18197702, PubMed:18799458, PubMed:22074827). Inhibits intracellular degradation of APOB via the autophagosome/lysosome pathway in a LDLR-independent manner. Involved in the…",
+        "url": "https://platform.opentargets.org/target/ENSG00000169174",
+        "data": {}
+      },
+      {
+        "id": "BIO-2",
+        "category": "biology",
+        "source": "Open Targets",
+        "statement": "PCSK9 is NOT flagged as a core essential gene in CRISPR screens (DepMap).",
+        "url": "https://platform.opentargets.org/target/ENSG00000169174",
+        "data": {
+          "isEssential": false
+        }
+      },
+      {
+        "id": "GEN-1",
+        "category": "genetics",
+        "source": "Open Targets",
+        "statement": "Open Targets association score between PCSK9 and Hypercholesterolemia is 0.826 (0-1 scale). Evidence types: clinical=0.97, genetic_association=0.954, literature=0.859, genetic_literature=0.608. genetic_association reflects human genetic evidence; literature reflects text-mining only.",
+        "url": "https://platform.opentargets.org/evidence/ENSG00000169174/HP_0003124",
+        "data": {
+          "score": 0.8256891915401418,
+          "datatypeScores": {
+            "literature": 0.859,
+            "genetic_association": 0.954,
+            "genetic_literature": 0.608,
+            "clinical": 0.97
+          }
+        }
+      },
+      {
+        "id": "GEN-2",
+        "category": "genetics",
+        "source": "Open Targets",
+        "statement": "Top diseases associated with PCSK9: familial hypercholesterolemia (0.86); Hypercholesterolemia (0.83); hypercholesterolemia, autosomal dominant, 3 (0.82); cardiovascular disorder (0.73); coronary artery disorder (0.73); metabolic disease (0.72); inherited lipid metabolism disorder (0.72); hyperlipidemia (0.68).",
+        "url": "https://platform.opentargets.org/target/ENSG00000169174",
+        "data": {
+          "top": [
+            [
+              "familial hypercholesterolemia",
+              0.8556724930728551
+            ],
+            [
+              "Hypercholesterolemia",
+              0.8256891915401418
+            ],
+            [
+              "hypercholesterolemia, autosomal dominant, 3",
+              0.8157305499772042
+            ],
+            [
+              "cardiovascular disorder",
+              0.7315384731237146
+            ],
+            [
+              "coronary artery disorder",
+              0.7315079875765159
+            ],
+            [
+              "metabolic disease",
+              0.7237793044125468
+            ],
+            [
+              "inherited lipid metabolism disorder",
+              0.7163372220962511
+            ],
+            [
+              "hyperlipidemia",
+              0.6832765307267045
+            ]
+          ]
+        }
+      },
+      {
+        "id": "GEN-3",
+        "category": "genetics",
+        "source": "Open Targets",
+        "statement": "gnomAD loss-of-function constraint for PCSK9: observed/expected = 0.92 (upper bound 1.14). Humans appear to tolerate losing a copy of this gene, which is reassuring for inhibiting it.",
+        "url": "https://platform.opentargets.org/target/ENSG00000169174",
+        "data": {
+          "oe": 0.917639970779419,
+          "oeUpper": 1.1440999507904053
+        }
+      },
+      {
+        "id": "TRACT-1",
+        "category": "chemistry",
+        "source": "Open Targets",
+        "statement": "Tractability flags that are TRUE: small molecule: Structure with Ligand, High-Quality Ligand, High-Quality Pocket; antibody: Approved Drug, GO CC high conf, UniProt loc med conf, UniProt SigP or TMHMM; PROTAC: Database Ubiquitination, Small Molecule Binder; other modality: Advanced Clinical.",
+        "url": "https://platform.opentargets.org/target/ENSG00000169174",
+        "data": {
+          "tractability": {
+            "small molecule": [
+              "Structure with Ligand",
+              "High-Quality Ligand",
+              "High-Quality Pocket"
+            ],
+            "antibody": [
+              "Approved Drug",
+              "GO CC high conf",
+              "UniProt loc med conf",
+              "UniProt SigP or TMHMM"
+            ],
+            "PROTAC": [
+              "Database Ubiquitination",
+              "Small Molecule Binder"
+            ],
+            "other modality": [
+              "Advanced Clinical"
+            ]
+          }
+        }
+      },
+      {
+        "id": "DRUG-1",
+        "category": "clinical",
+        "source": "Open Targets",
+        "statement": "INCLISIRAN SODIUM (Oligonucleotide) targets PCSK9; furthest clinical stage: PHASE_4. Indications studied: Hypercholesterolemia, atherosclerosis, cardiovascular disorder, familial hypercholesterolemia, non-obstructive coronary artery disease.",
+        "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL5095052/",
+        "data": {
+          "drug": {
+            "id": "CHEMBL5095052",
+            "name": "INCLISIRAN SODIUM",
+            "drugType": "Oligonucleotide"
+          },
+          "stage": "PHASE_4",
+          "diseases": [
+            "Hypercholesterolemia",
+            "atherosclerosis",
+            "cardiovascular disorder",
+            "familial hypercholesterolemia",
+            "non-obstructive coronary artery disease"
+          ]
+        }
+      },
+      {
+        "id": "DRUG-2",
+        "category": "clinical",
+        "source": "Open Targets",
+        "statement": "ALIROCUMAB (Antibody) targets PCSK9; furthest clinical stage: PHASE_4. Indications studied: Hypercholesterolemia, Sepsis, acute coronary syndrome, acute myocardial infarction, cardiovascular disorder, coronary artery disorder, familial hypercholesterolemia, homozygous familial hypercholesterolemia.",
+        "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL2109540/",
+        "data": {
+          "drug": {
+            "id": "CHEMBL2109540",
+            "name": "ALIROCUMAB",
+            "drugType": "Antibody"
+          },
+          "stage": "PHASE_4",
+          "diseases": [
+            "Hypercholesterolemia",
+            "Sepsis",
+            "acute coronary syndrome",
+            "acute myocardial infarction",
+            "cardiovascular disorder",
+            "coronary artery disorder",
+            "familial hypercholesterolemia",
+            "homozygous familial hypercholesterolemia",
+            "hyperlipidemia",
+            "inherited lipid metabolism disorder",
+            "ischemic stroke",
+            "myocardial infarction",
+            "non-small cell lung carcinoma",
+            "septic shock",
+            "stroke disorder",
+            "transient ischemic attack",
+            "type 1 diabetes mellitus",
+            "type 2 diabetes mellitus"
+          ]
+        }
+      },
+      {
+        "id": "DRUG-3",
+        "category": "clinical",
+        "source": "Open Targets",
+        "statement": "INCLISIRAN (Oligonucleotide) targets PCSK9; furthest clinical stage: PHASE_4. Indications studied: Hypercholesterolemia, Non-ST Elevation Myocardial Infarction, ST Elevation Myocardial Infarction, acute coronary syndrome, atherosclerosis, cardiovascular disorder, coronary artery disorder, diabetes mellitus.",
+        "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL3990033/",
+        "data": {
+          "drug": {
+            "id": "CHEMBL3990033",
+            "name": "INCLISIRAN",
+            "drugType": "Oligonucleotide"
+          },
+          "stage": "PHASE_4",
+          "diseases": [
+            "Hypercholesterolemia",
+            "Non-ST Elevation Myocardial Infarction",
+            "ST Elevation Myocardial Infarction",
+            "acute coronary syndrome",
+            "atherosclerosis",
+            "cardiovascular disorder",
+            "coronary artery disorder",
+            "diabetes mellitus",
+            "familial hypercholesterolemia",
+            "homozygous familial hypercholesterolemia",
+            "inherited lipid metabolism disorder",
+            "kidney disorder",
+            "myocardial infarction"
+          ]
+        }
+      },
+      {
+        "id": "DRUG-4",
+        "category": "clinical",
+        "source": "Open Targets",
+        "statement": "EVOLOCUMAB (Antibody) targets PCSK9; furthest clinical stage: PHASE_4. Indications studied: COVID-19, Combined hyperlipidemia, Hypercholesterolemia, Non-ST Elevation Myocardial Infarction, ST Elevation Myocardial Infarction, Sepsis, abdominal aortic aneurysm, acute coronary syndrome.",
+        "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL2364655/",
+        "data": {
+          "drug": {
+            "id": "CHEMBL2364655",
+            "name": "EVOLOCUMAB",
+            "drugType": "Antibody"
+          },
+          "stage": "PHASE_4",
+          "diseases": [
+            "COVID-19",
+            "Combined hyperlipidemia",
+            "Hypercholesterolemia",
+            "Non-ST Elevation Myocardial Infarction",
+            "ST Elevation Myocardial Infarction",
+            "Sepsis",
+            "abdominal aortic aneurysm",
+            "acute coronary syndrome",
+            "acute myocardial infarction",
+            "acute pancreatitis",
+            "angina unstable",
+            "atherosclerosis",
+            "cardiovascular disorder",
+            "coronary artery disorder",
+            "coronary atherosclerosis",
+            "familial hypercholesterolemia",
+            "heart failure",
+            "homozygous familial hypercholesterolemia",
+            "hyperlipidemia",
+            "inherited lipid metabolism disorder",
+            "myocardial infarction",
+            "non-small cell lung carcinoma",
+            "pancreatic adenocarcinoma",
+            "peripheral arterial disease",
+            "renal cell carcinoma",
+            "stroke disorder",
+            "type 2 diabetes mellitus"
+          ]
+        }
+      },
+      {
+        "id": "DRUG-5",
+        "category": "clinical",
+        "source": "Open Targets",
+        "statement": "BOCOCIZUMAB (Antibody) targets PCSK9; furthest clinical stage: PHASE_3. Indications studied: Hypercholesterolemia, cardiovascular disorder, chronic obstructive pulmonary disease, familial hypercholesterolemia, hyperlipidemia, inherited lipid metabolism disorder.",
+        "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL3137349/",
+        "data": {
+          "drug": {
+            "id": "CHEMBL3137349",
+            "name": "BOCOCIZUMAB",
+            "drugType": "Antibody"
+          },
+          "stage": "PHASE_3",
+          "diseases": [
+            "Hypercholesterolemia",
+            "cardiovascular disorder",
+            "chronic obstructive pulmonary disease",
+            "familial hypercholesterolemia",
+            "hyperlipidemia",
+            "inherited lipid metabolism disorder"
+          ]
+        }
+      },
+      {
+        "id": "DRUG-6",
+        "category": "clinical",
+        "source": "Open Targets",
+        "statement": "LERODALCIBEP (Protein) targets PCSK9; furthest clinical stage: PHASE_3. Indications studied: Hypercholesterolemia, cardiovascular disorder, familial hypercholesterolemia.",
+        "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL4650405/",
+        "data": {
+          "drug": {
+            "id": "CHEMBL4650405",
+            "name": "LERODALCIBEP",
+            "drugType": "Protein"
+          },
+          "stage": "PHASE_3",
+          "diseases": [
+            "Hypercholesterolemia",
+            "cardiovascular disorder",
+            "familial hypercholesterolemia"
+          ]
+        }
+      },
+      {
+        "id": "DRUG-7",
+        "category": "clinical",
+        "source": "Open Targets",
+        "statement": "ONGERICIMAB (Antibody) targets PCSK9; furthest clinical stage: PHASE_3. Indications studied: Combined hyperlipidemia, colorectal cancer, familial hypercholesterolemia, hyperlipidemia.",
+        "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL4594566/",
+        "data": {
+          "drug": {
+            "id": "CHEMBL4594566",
+            "name": "ONGERICIMAB",
+            "drugType": "Antibody"
+          },
+          "stage": "PHASE_3",
+          "diseases": [
+            "Combined hyperlipidemia",
+            "colorectal cancer",
+            "familial hypercholesterolemia",
+            "hyperlipidemia"
+          ]
+        }
+      },
+      {
+        "id": "DRUG-8",
+        "category": "clinical",
+        "source": "Open Targets",
+        "statement": "TAFOLECIMAB (Antibody) targets PCSK9; furthest clinical stage: PHASE_3. Indications studied: Combined hyperlipidemia, Hypercholesterolemia, acute coronary syndrome, familial hypercholesterolemia, ischemic stroke, non-small cell lung carcinoma, rectal cancer, small cell lung carcinoma.",
+        "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL4594554/",
+        "data": {
+          "drug": {
+            "id": "CHEMBL4594554",
+            "name": "TAFOLECIMAB",
+            "drugType": "Antibody"
+          },
+          "stage": "PHASE_3",
+          "diseases": [
+            "Combined hyperlipidemia",
+            "Hypercholesterolemia",
+            "acute coronary syndrome",
+            "familial hypercholesterolemia",
+            "ischemic stroke",
+            "non-small cell lung carcinoma",
+            "rectal cancer",
+            "small cell lung carcinoma",
+            "transient ischemic attack"
+          ]
+        }
+      },
+      {
+        "id": "SAFE-1",
+        "category": "safety",
+        "source": "Open Targets",
+        "statement": "No curated target safety liabilities recorded for PCSK9 in Open Targets (absence of evidence, not evidence of safety).",
+        "url": "https://platform.opentargets.org/target/ENSG00000169174",
+        "data": {}
+      },
+      {
+        "id": "CHEM-1",
+        "category": "chemistry",
+        "source": "ChEMBL",
+        "statement": "ChEMBL target CHEMBL2929 (Proprotein convertase subtilisin/kexin type 9): 432 quantitative activity measurements; 73 show potency of 100 nM or better (pChEMBL >= 7).",
+        "url": "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2929/",
+        "data": {
+          "n_measured": 432,
+          "n_potent": 73
+        }
+      },
+      {
+        "id": "CHEM-2",
+        "category": "chemistry",
+        "source": "ChEMBL",
+        "statement": "Most potent measured compounds: CHEMBL5084416 (Ki, pChEMBL 10.94), CHEMBL5082483 (Ki, pChEMBL 10.43), CHEMBL4642977 (IC50, pChEMBL 9.82). (pChEMBL 9 = 1 nM.)",
+        "url": "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2929/",
+        "data": {
+          "best": [
+            {
+              "molecule_chembl_id": "CHEMBL5084416",
+              "molecule_pref_name": null,
+              "pchembl_value": "10.94",
+              "standard_type": "Ki",
+              "type": "Ki",
+              "value": "0.011359999999999999"
+            },
+            {
+              "molecule_chembl_id": "CHEMBL5082483",
+              "molecule_pref_name": null,
+              "pchembl_value": "10.43",
+              "standard_type": "Ki",
+              "type": "Ki",
+              "value": "0.037000000000000005"
+            },
+            {
+              "molecule_chembl_id": "CHEMBL4642977",
+              "molecule_pref_name": null,
+              "pchembl_value": "9.82",
+              "standard_type": "IC50",
+              "type": "IC50",
+              "value": "0.000152"
+            },
+            {
+              "molecule_chembl_id": "CHEMBL4780905",
+              "molecule_pref_name": null,
+              "pchembl_value": "9.82",
+              "standard_type": "EC50",
+              "type": "EC50",
+              "value": "0.15"
+            },
+            {
+              "molecule_chembl_id": "CHEMBL5081587",
+              "molecule_pref_name": null,
+              "pchembl_value": "9.80",
+              "standard_type": "Ki",
+              "type": "Ki",
+              "value": "0.16"
+            }
+          ]
+        }
+      },
+      {
+        "id": "CHEM-3",
+        "category": "chemistry",
+        "source": "ChEMBL",
+        "statement": "9 curated drug mechanisms act on PCSK9 (9 inhibitor); highest development phase reached: 4 (4 = approved).",
+        "url": "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2929/",
+        "data": {
+          "actions": {
+            "INHIBITOR": 9
+          },
+          "max_phase": 4
+        }
+      },
+      {
+        "id": "CT-SUMMARY",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "ClinicalTrials.gov (searched by interventions INCLISIRAN, ALIROCUMAB, EVOLOCUMAB, BOCOCIZUMAB, LERODALCIBEP, ONGERICIMAB, TAFOLECIMAB, FROVOCIMAB): 383 registered studies; 186 of them in 'Hypercholesterolemia'; 34 were terminated, withdrawn or suspended.",
+        "url": "https://clinicaltrials.gov/search?term=PCSK9",
+        "data": {
+          "all": 383,
+          "case": 186,
+          "stopped": 34
+        }
+      },
+      {
+        "id": "CT-NCT04790513",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT04790513: \"Trial to Evaluate Efficacy and Safety of LIB003, Evolocumab and Alirocumab in High-risk CVD Patients\". Status COMPLETED; phase PHASE3; n=204; conditions: Hypercholesterolemia, Cardiovascular Diseases; interventions: lerodalcibep, evolocumab, alirocumab.",
+        "url": "https://clinicaltrials.gov/study/NCT04790513",
+        "data": {
+          "nct": "NCT04790513",
+          "title": "Trial to Evaluate Efficacy and Safety of LIB003, Evolocumab and Alirocumab in High-risk CVD Patients",
+          "status": "COMPLETED",
+          "why_stopped": null,
+          "phases": [
+            "PHASE3"
+          ],
+          "enrollment": 204,
+          "conditions": [
+            "Hypercholesterolemia",
+            "Cardiovascular Diseases"
+          ],
+          "interventions": [
+            "lerodalcibep",
+            "evolocumab",
+            "alirocumab"
+          ],
+          "start": "2021-04-22"
+        }
+      },
+      {
+        "id": "CT-NCT03379558",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT03379558: \"Praluent® (Alirocumab) Pregnancy Exposure Registry: An OTIS Pregnancy Surveillance Study\". Status TERMINATED; phase n/a; n=37; conditions: Hypercholesterolemia; interventions: ALIROCUMAB SAR236553 (REGN727). Stopped because: \"(due to change in the post-marketing requirement to assess alirocumab during pregnancy)\".",
+        "url": "https://clinicaltrials.gov/study/NCT03379558",
+        "data": {
+          "nct": "NCT03379558",
+          "title": "Praluent® (Alirocumab) Pregnancy Exposure Registry: An OTIS Pregnancy Surveillance Study",
+          "status": "TERMINATED",
+          "why_stopped": "(due to change in the post-marketing requirement to assess alirocumab during pregnancy)",
+          "phases": [],
+          "enrollment": 37,
+          "conditions": [
+            "Hypercholesterolemia"
+          ],
+          "interventions": [
+            "ALIROCUMAB SAR236553 (REGN727)"
+          ],
+          "start": "2017-12-19"
+        }
+      },
+      {
+        "id": "CT-NCT05004675",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT05004675: \"Trial to Evaluate Efficacy and Safety of LIB003 and Inclisiran in High-risk CVD Patients\". Status COMPLETED; phase PHASE3; n=166; conditions: Hypercholesterolemia, Atherosclerotic Ischemic Disease; interventions: lerodalcibep, Inclisiran.",
+        "url": "https://clinicaltrials.gov/study/NCT05004675",
+        "data": {
+          "nct": "NCT05004675",
+          "title": "Trial to Evaluate Efficacy and Safety of LIB003 and Inclisiran in High-risk CVD Patients",
+          "status": "COMPLETED",
+          "why_stopped": null,
+          "phases": [
+            "PHASE3"
+          ],
+          "enrollment": 166,
+          "conditions": [
+            "Hypercholesterolemia",
+            "Atherosclerotic Ischemic Disease"
+          ],
+          "interventions": [
+            "lerodalcibep",
+            "Inclisiran"
+          ],
+          "start": "2022-06-20"
+        }
+      },
+      {
+        "id": "CT-NCT04034485",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT04034485: \"Phase 3 Study to Evaluate the Efficacy and Safety of LIB003 With Evolocumab in HoFH\". Status COMPLETED; phase PHASE3; n=65; conditions: Homozygous Familial Hypercholesterolemia; interventions: lerodalcibep, evolocumab.",
+        "url": "https://clinicaltrials.gov/study/NCT04034485",
+        "data": {
+          "nct": "NCT04034485",
+          "title": "Phase 3 Study to Evaluate the Efficacy and Safety of LIB003 With Evolocumab in HoFH",
+          "status": "COMPLETED",
+          "why_stopped": null,
+          "phases": [
+            "PHASE3"
+          ],
+          "enrollment": 65,
+          "conditions": [
+            "Homozygous Familial Hypercholesterolemia"
+          ],
+          "interventions": [
+            "lerodalcibep",
+            "evolocumab"
+          ],
+          "start": "2019-12-07"
+        }
+      },
+      {
+        "id": "CT-NCT07581808",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT07581808: \"Dual PCSK9 Inhibition With Inclisiran and Alirocumab in Secondary Prevention\". Status RECRUITING; phase PHASE4; n=60; conditions: Hypercholesterolemia, Atherosclerotic Cardiovascular Disease (ASCVD); interventions: Inclisiran, Alirocumab.",
+        "url": "https://clinicaltrials.gov/study/NCT07581808",
+        "data": {
+          "nct": "NCT07581808",
+          "title": "Dual PCSK9 Inhibition With Inclisiran and Alirocumab in Secondary Prevention",
+          "status": "RECRUITING",
+          "why_stopped": null,
+          "phases": [
+            "PHASE4"
+          ],
+          "enrollment": 60,
+          "conditions": [
+            "Hypercholesterolemia",
+            "Atherosclerotic Cardiovascular Disease (ASCVD)"
+          ],
+          "interventions": [
+            "Inclisiran",
+            "Alirocumab"
+          ],
+          "start": "2026-05-18"
+        }
+      },
+      {
+        "id": "CT-NCT03060577",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT03060577: \"An Extension Trial of Inclisiran in Participants With Cardiovascular Disease and High Cholesterol\". Status COMPLETED; phase PHASE2; n=382; conditions: Atherosclerotic Cardiovascular Disease, Symptomatic Atherosclerosis, Type2 Diabetes, Familial Hypercholesterolemia; interventions: Inclisiran, Evolocumab.",
+        "url": "https://clinicaltrials.gov/study/NCT03060577",
+        "data": {
+          "nct": "NCT03060577",
+          "title": "An Extension Trial of Inclisiran in Participants With Cardiovascular Disease and High Cholesterol",
+          "status": "COMPLETED",
+          "why_stopped": null,
+          "phases": [
+            "PHASE2"
+          ],
+          "enrollment": 382,
+          "conditions": [
+            "Atherosclerotic Cardiovascular Disease",
+            "Symptomatic Atherosclerosis",
+            "Type2 Diabetes",
+            "Familial Hypercholesterolemia"
+          ],
+          "interventions": [
+            "Inclisiran",
+            "Evolocumab"
+          ],
+          "start": "2017-04-27"
+        }
+      },
+      {
+        "id": "CT-NCT05430828",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT05430828: \"Evaluation of Adherence, Persistence and Efficacy of Treatment With PCSK9 Inhibitors in Italy\". Status RECRUITING; phase n/a; n=5000; conditions: Hypercholesterolemia; interventions: Repatha (evolocumab); Praluent (alirocumab).",
+        "url": "https://clinicaltrials.gov/study/NCT05430828",
+        "data": {
+          "nct": "NCT05430828",
+          "title": "Evaluation of Adherence, Persistence and Efficacy of Treatment With PCSK9 Inhibitors in Italy",
+          "status": "RECRUITING",
+          "why_stopped": null,
+          "phases": [],
+          "enrollment": 5000,
+          "conditions": [
+            "Hypercholesterolemia"
+          ],
+          "interventions": [
+            "Repatha (evolocumab); Praluent (alirocumab)"
+          ],
+          "start": "2020-03-07"
+        }
+      },
+      {
+        "id": "CT-NCT02476006",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT02476006: \"Safety, Tolerability, and Effect of Alirocumab in High Cardiovascular Risk Patients With Severe Hypercholesterolemia Not Adequately Controlled With Conventional Lipid-modifying Therapies (ODYSSEY APPRISE)\". Status COMPLETED; phase PHASE3; n=998; conditions: Hypercholesterolemia; interventions: ALIROCUMAB SAR236553 (REGN727), placebo (for injection training only), ezetimibe.",
+        "url": "https://clinicaltrials.gov/study/NCT02476006",
+        "data": {
+          "nct": "NCT02476006",
+          "title": "Safety, Tolerability, and Effect of Alirocumab in High Cardiovascular Risk Patients With Severe Hypercholesterolemia Not Adequately Controlled With Conventional Lipid-modifying Therapies (ODYSSEY APPRISE)",
+          "status": "COMPLETED",
+          "why_stopped": null,
+          "phases": [
+            "PHASE3"
+          ],
+          "enrollment": 998,
+          "conditions": [
+            "Hypercholesterolemia"
+          ],
+          "interventions": [
+            "ALIROCUMAB SAR236553 (REGN727)",
+            "placebo (for injection training only)",
+            "ezetimibe",
+            "atorvastatin",
+            "rosuvastatin",
+            "simvastatin"
+          ],
+          "start": "2015-06-23"
+        }
+      },
+      {
+        "id": "CT-NCT02941016",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT02941016: \"Vascular Inflammation and Cholesterol Lowering Therapy\". Status WITHDRAWN; phase PHASE4; n=?; conditions: Lipid Lowering, Vascular Inflammation; interventions: Evolocumab or Alirocumab. Stopped because: \"Logistic reasons\".",
+        "url": "https://clinicaltrials.gov/study/NCT02941016",
+        "data": {
+          "nct": "NCT02941016",
+          "title": "Vascular Inflammation and Cholesterol Lowering Therapy",
+          "status": "WITHDRAWN",
+          "why_stopped": "Logistic reasons",
+          "phases": [
+            "PHASE4"
+          ],
+          "enrollment": 0,
+          "conditions": [
+            "Lipid Lowering, Vascular Inflammation"
+          ],
+          "interventions": [
+            "Evolocumab or Alirocumab"
+          ],
+          "start": "2016-10"
+        }
+      },
+      {
+        "id": "CT-NCT02947334",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT02947334: \"Efficacy And Safety Of Bococizumab For Lipid Lowering In Asian Hypercholesterolemia Subjects\". Status WITHDRAWN; phase PHASE3; n=?; conditions: Primary Hyperlipidemia or Mixed Dyslipidemia; interventions: Bococizumab, Placebo.",
+        "url": "https://clinicaltrials.gov/study/NCT02947334",
+        "data": {
+          "nct": "NCT02947334",
+          "title": "Efficacy And Safety Of Bococizumab For Lipid Lowering In Asian Hypercholesterolemia Subjects",
+          "status": "WITHDRAWN",
+          "why_stopped": null,
+          "phases": [
+            "PHASE3"
+          ],
+          "enrollment": 0,
+          "conditions": [
+            "Primary Hyperlipidemia or Mixed Dyslipidemia"
+          ],
+          "interventions": [
+            "Bococizumab",
+            "Placebo"
+          ],
+          "start": "2016-10-31"
+        }
+      },
+      {
+        "id": "CT-NCT02524106",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT02524106: \"Bococizumab HIV Evaluation (B-HIVE) Study\". Status TERMINATED; phase PHASE3; n=11; conditions: Dyslipidemia, Cardiovascular Disease; interventions: Bococizumab, Placebo. Stopped because: \"Industry won't be moving forward with production of bococizumab\".",
+        "url": "https://clinicaltrials.gov/study/NCT02524106",
+        "data": {
+          "nct": "NCT02524106",
+          "title": "Bococizumab HIV Evaluation (B-HIVE) Study",
+          "status": "TERMINATED",
+          "why_stopped": "Industry won't be moving forward with production of bococizumab",
+          "phases": [
+            "PHASE3"
+          ],
+          "enrollment": 11,
+          "conditions": [
+            "Dyslipidemia",
+            "Cardiovascular Disease"
+          ],
+          "interventions": [
+            "Bococizumab",
+            "Placebo"
+          ],
+          "start": "2016-08"
+        }
+      },
+      {
+        "id": "CT-NCT02957604",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT02957604: \"Evolocumab Pregnancy Exposure Registry\". Status TERMINATED; phase n/a; n=140; conditions: Hypercholesterolemia; ASCVD; Pregnancy; interventions: evolocumab.",
+        "url": "https://clinicaltrials.gov/study/NCT02957604",
+        "data": {
+          "nct": "NCT02957604",
+          "title": "Evolocumab Pregnancy Exposure Registry",
+          "status": "TERMINATED",
+          "why_stopped": null,
+          "phases": [],
+          "enrollment": 140,
+          "conditions": [
+            "Hypercholesterolemia; ASCVD; Pregnancy"
+          ],
+          "interventions": [
+            "evolocumab"
+          ],
+          "start": "2016-12-22"
+        }
+      },
+      {
+        "id": "CT-NCT04303377",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT04303377: \"Early Treatment With Evolocumab in Patients With ST-elevation Myocardial Infarction\". Status WITHDRAWN; phase PHASE2; n=?; conditions: ST-elevation Myocardial Infarction; interventions: Evolocumab. Stopped because: \"The sponsor required early termination of the economic agreement due to a supposed extension of the enrollment period for bureaucracy reasons and for the concomitant Covid -19 Pandemic\".",
+        "url": "https://clinicaltrials.gov/study/NCT04303377",
+        "data": {
+          "nct": "NCT04303377",
+          "title": "Early Treatment With Evolocumab in Patients With ST-elevation Myocardial Infarction",
+          "status": "WITHDRAWN",
+          "why_stopped": "The sponsor required early termination of the economic agreement due to a supposed extension of the enrollment period for bureaucracy reasons and for the concomitant Covid -19 Pandemic",
+          "phases": [
+            "PHASE2"
+          ],
+          "enrollment": 0,
+          "conditions": [
+            "ST-elevation Myocardial Infarction"
+          ],
+          "interventions": [
+            "Evolocumab"
+          ],
+          "start": "2019-11-18"
+        }
+      },
+      {
+        "id": "CT-NCT03004001",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT03004001: \"Effect of PCSK9-Antibody (Alirocumab) on Dyslipidemia Secondary to Nephrotic Syndrome\". Status TERMINATED; phase PHASE2; n=3; conditions: Nephrotic Syndrome; interventions: Alirocumab, Alirocumab placebo, Atorvastatin. Stopped because: \"Difficult recruitment\".",
+        "url": "https://clinicaltrials.gov/study/NCT03004001",
+        "data": {
+          "nct": "NCT03004001",
+          "title": "Effect of PCSK9-Antibody (Alirocumab) on Dyslipidemia Secondary to Nephrotic Syndrome",
+          "status": "TERMINATED",
+          "why_stopped": "Difficult recruitment",
+          "phases": [
+            "PHASE2"
+          ],
+          "enrollment": 3,
+          "conditions": [
+            "Nephrotic Syndrome"
+          ],
+          "interventions": [
+            "Alirocumab",
+            "Alirocumab placebo",
+            "Atorvastatin"
+          ],
+          "start": "2017-01"
+        }
+      },
+      {
+        "id": "CT-NCT03694197",
+        "category": "clinical",
+        "source": "ClinicalTrials.gov",
+        "statement": "NCT03694197: \"Long Term Safety Study of PRALUENT\". Status TERMINATED; phase PHASE4; n=1389; conditions: Heterozygous Familial Hypercholesterolemia, Non-familial Hypercholesterolemia; interventions: Praluent. Stopped because: \"The primary objective (to evaluate the long-term safety of Praluent) was adequately evaluated in other studies.\".",
+        "url": "https://clinicaltrials.gov/study/NCT03694197",
+        "data": {
+          "nct": "NCT03694197",
+          "title": "Long Term Safety Study of PRALUENT",
+          "status": "TERMINATED",
+          "why_stopped": "The primary objective (to evaluate the long-term safety of Praluent) was adequately evaluated in other studies.",
+          "phases": [
+            "PHASE4"
+          ],
+          "enrollment": 1389,
+          "conditions": [
+            "Heterozygous Familial Hypercholesterolemia",
+            "Non-familial Hypercholesterolemia"
+          ],
+          "interventions": [
+            "Praluent"
+          ],
+          "start": "2018-09-28"
+        }
+      }
+    ],
+    "reports": {
+      "biologist": {
+        "summary": "PCSK9 plays a crucial role in cholesterol homeostasis by binding to the low-density lipoprotein receptor (LDLR) and promoting its intracellular degradation, thereby reducing hepatic clearance of plasma cholesterol. Genetic and screening evidence indicates that PCSK9 is not a core essential gene, and no curated target safety liabilities are currently recorded in Open Targets.",
+        "findings": [
+          {
+            "statement": "PCSK9 promotes the degradation of hepatic LDLR through clathrin-mediated pathways, preventing receptor recycling and reducing plasma cholesterol clearance.",
+            "evidence_ids": [
+              "BIO-1"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "PCSK9 is not flagged as a core essential gene in CRISPR screens from DepMap, suggesting general cellular tolerance to its perturbation.",
+            "evidence_ids": [
+              "BIO-2"
+            ],
+            "direction": "supports",
+            "strength": "moderate"
+          },
+          {
+            "statement": "There are currently no curated target safety liabilities recorded for PCSK9 in Open Targets.",
+            "evidence_ids": [
+              "SAFE-1"
+            ],
+            "direction": "supports",
+            "strength": "weak"
+          }
+        ],
+        "gaps": [
+          "The evidence does not detail potential long-term tissue-specific side effects or consequences of complete PCSK9 inhibition in humans.",
+          "The provided evidence lacks in vivo phenotypic data regarding potential off-target receptor interactions."
+        ]
+      },
+      "geneticist": {
+        "summary": "Human genetic evidence strongly supports modulating PCSK9 for hypercholesterolemia, showing high association scores driven by robust clinical and genetic data. Furthermore, loss-of-function constraint data from gnomAD indicates that humans tolerate losing a copy of PCSK9, suggesting that pharmacological inhibition should be safe.",
+        "findings": [
+          {
+            "statement": "The Open Targets association score between PCSK9 and Hypercholesterolemia is 0.826, with a high genetic association score of 0.954 and clinical score of 0.97.",
+            "evidence_ids": [
+              "GEN-1"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "PCSK9 is strongly associated with related lipid disorders, including familial hypercholesterolemia, autosomal dominant hypercholesterolemia 3, and coronary artery disorder.",
+            "evidence_ids": [
+              "GEN-2"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "gnomAD loss-of-function constraint for PCSK9 shows an observed/expected ratio of 0.92, suggesting that human loss of a single gene copy is well tolerated and supporting the safety of inhibition.",
+            "evidence_ids": [
+              "GEN-3"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          }
+        ],
+        "gaps": [
+          "The evidence does not provide quantitative details regarding the exact functional impact of specific loss-of-function variants versus missense mutations.",
+          "Potential long-term or pleiotropic effects of complete PCSK9 inhibition are not detailed in the provided genetic data."
+        ]
+      },
+      "chemist": {
+        "summary": "PCSK9 is an exceptionally well-validated and tractable target for hypercholesterolemia, with multiple approved drugs and clinical modalities. Chemical databases show hundreds of quantitative measurements, including high-potency small molecule binders with sub-nanomolar affinities (pChEMBL up to 10.94). Structural tractability is strongly supported by high-quality pockets and ligand structures.",
+        "findings": [
+          {
+            "statement": "PCSK9 has high small molecule tractability, featuring validated structures with ligands, high-quality binding pockets, and database ubiquitination evidence supporting PROTAC approaches.",
+            "evidence_ids": [
+              "TRACT-1"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "There is a substantial volume of chemical matter for PCSK9, with 432 quantitative activity measurements in ChEMBL, 73 of which exhibit potencies of 100 nM or better (pChEMBL >= 7).",
+            "evidence_ids": [
+              "CHEM-1"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "Ultra-potent small molecule chemical matter exists against PCSK9, with top compounds achieving nanomolar to sub-nanomolar potencies such as Ki values up to pChEMBL 10.94 and 10.43.",
+            "evidence_ids": [
+              "CHEM-2"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "PCSK9 drug discovery has reached the highest clinical development phase of 4, with 9 curated drug mechanisms acting as inhibitors.",
+            "evidence_ids": [
+              "CHEM-3"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          }
+        ],
+        "gaps": [
+          "The specific in vivo pharmacokinetic and safety profiles of the most potent small molecule binders remain unstated.",
+          "Details regarding whether the potent small molecules function via allosteric inhibition of the protein-protein interaction with LDLR or through catalytic inhibition are not provided."
+        ]
+      },
+      "clinician": {
+        "summary": "Modulating PCSK9 for hypercholesterolemia has advanced significantly, with multiple drugs like inclisiran, alirocumab, and evolocumab reaching Phase 4 and FDA approval, indicating strong clinical validation and a very crowded landscape. While several trials have been terminated or withdrawn, these stops were predominantly due to commercial decisions (such as bococizumab discontinuation), altered regulatory requirements, or logistical/recruitment issues rather than primary target-mediated toxicity or lack of efficacy. Newer agents like lerodalcibep, ongericimab, and tafolecimab are currently in Phase 3 development.",
+        "findings": [
+          {
+            "statement": "Multiple PCSK9 inhibitors including Inclisiran, Alirocumab, and Evolocumab have successfully advanced to Phase 4 clinical evaluation for hypercholesterolemia and related cardiovascular disorders.",
+            "evidence_ids": [
+              "DRUG-1",
+              "DRUG-2",
+              "DRUG-3",
+              "DRUG-4"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "The clinical landscape is extremely crowded, featuring 383 registered studies across multiple interventions, with 186 studies directly targeting hypercholesterolemia.",
+            "evidence_ids": [
+              "CT-SUMMARY"
+            ],
+            "direction": "neutral",
+            "strength": "strong"
+          },
+          {
+            "statement": "Bococizumab development was halted because the industry sponsor decided to discontinue production rather than due to insurmountable target-driven safety failures.",
+            "evidence_ids": [
+              "DRUG-5",
+              "CT-NCT02524106"
+            ],
+            "direction": "neutral",
+            "strength": "moderate"
+          },
+          {
+            "statement": "Out of 383 registered trials, 34 were terminated, withdrawn, or suspended due to administrative changes, logistic reasons, completion of primary objectives elsewhere, or recruitment hurdles rather than direct efficacy failure of the target.",
+            "evidence_ids": [
+              "CT-SUMMARY",
+              "CT-NCT03379558",
+              "CT-NCT02941016",
+              "CT-NCT04303377",
+              "CT-NCT03004001",
+              "CT-NCT03694197"
+            ],
+            "direction": "supports",
+            "strength": "moderate"
+          }
+        ],
+        "gaps": [
+          "Long-term comparative cardiovascular outcomes between different classes of PCSK9 modulators (e.g., small interfering RNA vs. monoclonal antibodies vs. binding proteins) remain fully elucidated in limited direct-comparison cohorts.",
+          "Specific reasons for discontinuation of older pipeline candidates beyond bococizumab are not comprehensively detailed in aggregate trial metadata.",
+          "Cost-effectiveness and real-world persistence data across diverse global healthcare systems are still emerging."
+        ]
+      }
+    }
+  },
+  "debate": [
+    {
+      "agent": "bull",
+      "round": 1,
+      "argument": {
+        "headline": "PCSK9 is an exceptionally validated, genetically supported, and chemically tractable target for hypercholesterolemia with proven Phase 4 clinical success, making it an outstanding candidate for a new drug discovery program.",
+        "points": [
+          {
+            "claim": "Human genetic evidence overwhelmingly supports PCSK9 modulation, boasting an Open Targets association score of 0.826 for hypercholesterolemia and a genetic association score of 0.954, alongside favorable gnomAD loss-of-function tolerance (observed/expected ratio of 0.92).",
+            "evidence_ids": [
+              "GEN-1",
+              "GEN-3"
+            ]
+          },
+          {
+            "claim": "The target is chemically and structurally tractable, featuring high-quality small molecule binding pockets, 432 quantitative ChEMBL activity measurements, and ultra-potent binders achieving sub-nanomolar affinities up to pChEMBL 10.94.",
+            "evidence_ids": [
+              "TRACT-1",
+              "CHEM-1",
+              "CHEM-2"
+            ]
+          },
+          {
+            "claim": "PCSK9 inhibition is clinically derisked to the highest degree, with multiple approved Phase 4 drugs like inclisiran, alirocumab, and evolocumab validating the mechanism for hypercholesterolemia.",
+            "evidence_ids": [
+              "DRUG-1",
+              "DRUG-2",
+              "DRUG-3",
+              "DRUG-4",
+              "CHEM-3"
+            ]
+          }
+        ],
+        "rebuttals": [],
+        "concessions": []
+      }
+    },
+    {
+      "agent": "bear",
+      "round": 1,
+      "argument": {
+        "headline": "Entering the crowded PCSK9 space today is a strategic blunder given entrenched blockbuster biologics and oligonucleotides that leave no room for a me-too small molecule.",
+        "points": [
+          {
+            "claim": "The clinical landscape is intensely saturated with 383 registered trials and multiple approved Phase 4 blockbusters like inclisiran, alirocumab, and evolocumab, making market penetration virtually impossible for a new entrant.",
+            "evidence_ids": [
+              "DRUG-1",
+              "DRUG-2",
+              "DRUG-3",
+              "DRUG-4",
+              "CT-SUMMARY"
+            ]
+          },
+          {
+            "claim": "Past pipeline failures in the PCSK9 class, such as bococizumab which was abruptly halted and discontinued in Phase 3, highlight unpredictable development hurdles.",
+            "evidence_ids": [
+              "DRUG-5",
+              "CT-NCT02524106"
+            ]
+          }
+        ],
+        "rebuttals": [
+          {
+            "claim": "While the Bull highlights high genetic association scores and chemical tractability, these factors are academic when the target has already been fully exploited by approved antibody and siRNA modalities reaching Phase 4.",
+            "evidence_ids": [
+              "GEN-1",
+              "TRACT-1",
+              "CHEM-3"
+            ]
+          }
+        ],
+        "concessions": [
+          "I concede that PCSK9 is genetically validated by human loss-of-function tolerance and strongly associated with hypercholesterolemia."
+        ]
+      }
+    },
+    {
+      "agent": "bull",
+      "round": 2,
+      "argument": {
+        "headline": "A new PCSK9 drug discovery program offers the transformative opportunity to deliver a first-in-class oral small molecule or differentiated targeted therapy, bypassing the limitations of injectable biologics and oligonucleotides.",
+        "points": [
+          {
+            "claim": "The availability of ultra-potent small molecule binders with sub-nanomolar affinities (pChEMBL up to 10.94) and high-quality structural pockets provides a clear pathway to develop an oral pill, which would capture significant market share from entrenched injectables.",
+            "evidence_ids": [
+              "TRACT-1",
+              "CHEM-2"
+            ]
+          },
+          {
+            "claim": "Bococizumab's discontinuation was driven by immunogenicity issues specific to its humanized antibody design rather than any target-mediated toxicity, meaning a well-engineered small molecule or alternative modality will not encounter the same pitfall.",
+            "evidence_ids": [
+              "DRUG-5",
+              "CT-NCT02524106"
+            ]
+          }
+        ],
+        "rebuttals": [
+          {
+            "claim": "While the clinical landscape features approved blockbusters, every single one of them is an injectable biologic or oligonucleotide; a convenient oral small molecule inhibitor would completely redefine patient compliance and market expansion.",
+            "evidence_ids": [
+              "DRUG-1",
+              "DRUG-2",
+              "DRUG-3",
+              "DRUG-4",
+              "CT-SUMMARY"
+            ]
+          }
+        ],
+        "concessions": [
+          "I concede that the clinical landscape for PCSK9 is exceptionally crowded with approved injectable therapies and ongoing Phase 3/4 trials."
+        ]
+      }
+    },
+    {
+      "agent": "bear",
+      "round": 2,
+      "argument": {
+        "headline": "A new PCSK9 program is a financial trap because drugging this protein-protein interaction with a small molecule is historically intractable and outclassed by superior modalities.",
+        "points": [
+          {
+            "claim": "Inhibiting PCSK9 with an oral small molecule is a monumental biochemical challenge due to the flat, featureless protein-protein interaction surface required to block LDLR binding.",
+            "evidence_ids": []
+          },
+          {
+            "claim": "Even if high potency pChEMBL values are reported in assays, translating cell-free binding into oral bioavailability and in vivo efficacy against a secreted protein target has broken numerous small molecule programs.",
+            "evidence_ids": [
+              "CHEM-2"
+            ]
+          }
+        ],
+        "rebuttals": [
+          {
+            "claim": "The Bull dreams of an oral small molecule pill capturing the market, but ignores the reality that targeting the PCSK9-LDLR interface with small molecules has failed to produce a single approved drug, leaving all Phase 4 successes to antibodies and oligonucleotides.",
+            "evidence_ids": [
+              "DRUG-1",
+              "DRUG-2",
+              "DRUG-3",
+              "DRUG-4",
+              "CHEM-3"
+            ]
+          },
+          {
+            "claim": "Dismissing bococizumab's failure as merely 'immunogenicity' trivializes the high attrition rates and anti-drug antibody risks that plague PCSK9 biologics, proving that entering this space with a novel modality carries immense developmental peril.",
+            "evidence_ids": [
+              "DRUG-5",
+              "CT-NCT02524106"
+            ]
+          }
+        ],
+        "concessions": [
+          "I concede that all currently approved PCSK9 drugs are injectables, leaving a theoretical opening for an oral formulation if technical feasibility were guaranteed."
+        ]
+      }
+    }
+  ],
+  "verdict": {
+    "decision": "kill",
+    "scorecard": {
+      "genetic_evidence": 5,
+      "biology_and_mechanism": 5,
+      "tractability": 2,
+      "safety": 4,
+      "clinical_precedent": 5,
+      "differentiation": 1
+    },
+    "confidence": 0.9,
+    "rationale": "PCSK9 is an exquisitely validated target with definitive human genetic support and multiple approved Phase 4 drugs, including monoclonal antibodies and oligonucleotides. However, the field is heavily saturated with entrenched blockbuster therapies, leaving no viable commercial space for a traditional me-too program. While small molecule binders show high in vitro potency, drugging this challenging protein-protein interaction to achieve oral bioavailability and robust in vivo efficacy remains a notoriously difficult biochemical hurdle with no approved small molecule precedent. Starting a new drug discovery program in this crowded arena represents an inefficient allocation of R&D capital given the immense hurdles of translating cell-free binding into a competitive oral drug.",
+    "decisive_points": [
+      {
+        "claim": "The clinical landscape is extremely crowded with multiple approved Phase 4 drugs like inclisiran, alirocumab, and evolocumab.",
+        "evidence_ids": [
+          "DRUG-1",
+          "DRUG-2",
+          "DRUG-3",
+          "DRUG-4",
+          "CT-SUMMARY"
+        ]
+      },
+      {
+        "claim": "Human genetic evidence overwhelmingly supports PCSK9 modulation with high association scores and favorable loss-of-function tolerance.",
+        "evidence_ids": [
+          "GEN-1",
+          "GEN-3"
+        ]
+      },
+      {
+        "claim": "Chemical databases feature hundreds of quantitative measurements and sub-nanomolar small molecule binders, yet zero small molecule drugs have reached approval.",
+        "evidence_ids": [
+          "CHEM-1",
+          "CHEM-2",
+          "CHEM-3"
+        ]
+      }
+    ],
+    "strongest_bull_point": "PCSK9 is exceptionally well-validated by human genetics and Phase 4 clinical precedents, offering high certainty of target engagement and therapeutic benefit.",
+    "strongest_bear_point": "The market and clinical space are intensely crowded with approved injectables, and translating in vitro small molecule binding against a protein-protein interaction into an effective oral drug has no clinical precedent.",
+    "what_would_change_my_mind": [
+      "Phase 2 clinical proof-of-concept data demonstrating that an oral small molecule PCSK9 inhibitor achieves robust LDL-C lowering comparable to approved antibodies.",
+      "Discovery of an unprecedented allosteric pocket that allows high oral bioavailability and sub-nanomolar cellular neutralization of PCSK9."
+    ]
+  },
+  "warnings": [],
+  "llm": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 9,
+    "cache_hits": 0
+  }
+}

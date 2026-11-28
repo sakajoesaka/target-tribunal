@@ -1,0 +1,71 @@
+"""Command line entry point.
+
+    tribunal judge PCSK9 --disease hypercholesterolemia
+    tribunal judge PCSK9 --provider mock          # offline, no API key needed
+    tribunal evidence CETP                         # just show the evidence ledger (no LLM)
+    tribunal models                                # list Gemini models your key can use
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .config import Settings
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(prog="tribunal", description="Multi-agent drug target tribunal")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    j = sub.add_parser("judge", help="Run the full tribunal on a target")
+    j.add_argument("target", help="Gene symbol, e.g. PCSK9")
+    j.add_argument("--disease", "-d", help="Disease to judge against (default: top Open Targets association)")
+    j.add_argument("--rounds", "-r", type=int, default=2, help="Debate rounds (each = 2 LLM calls). Default 2")
+    j.add_argument("--provider", choices=["gemini", "mock"], help="Override TRIBUNAL_PROVIDER")
+    j.add_argument("--no-cache", action="store_true", help="Ignore cached LLM responses")
+
+    e = sub.add_parser("evidence", help="Gather and print the evidence ledger only (no LLM calls)")
+    e.add_argument("target")
+    e.add_argument("--disease", "-d")
+
+    sub.add_parser("models", help="List Gemini models available to your API key")
+
+    args = p.parse_args(argv)
+    settings = Settings.from_env()
+
+    if args.cmd == "models":
+        from .llm.gemini import list_models
+
+        if not settings.gemini_api_key:
+            sys.exit("Set GEMINI_API_KEY first.")
+        print("\n".join(list_models(settings.gemini_api_key)))
+
+    elif args.cmd == "evidence":
+        from .sources import gather
+
+        case, evidence = gather(args.target, args.disease, settings)
+        print(f"\nCASE: {case.title}\n")
+        for ev in evidence:
+            print(ev.as_prompt_line(), "\n")
+
+    elif args.cmd == "judge":
+        from .llm import get_llm
+        from .pipeline import run_case, save
+
+        llm = get_llm(settings, provider=args.provider, use_cache=not args.no_cache)
+        print(f"Target Tribunal: {args.target} | {llm.name}:{llm.model} | {args.rounds} debate rounds "
+              f"(~{4 + 2 * args.rounds + 1} LLM calls)")
+        run = run_case(args.target, args.disease, llm, settings, rounds=args.rounds)
+        out = save(run, settings.runs_dir)
+        v = run.verdict
+        print(f"\n{'=' * 60}\nVERDICT: {v.decision.upper()}  (confidence {v.confidence:.0%})\n{v.rationale}\n")
+        print(f"Scorecard: {v.scorecard.model_dump()}")
+        if run.warnings:
+            print(f"Citation warnings: {[(w.agent, w.invalid_ids) for w in run.warnings]}")
+        print(f"LLM calls: {llm.calls_made} (cache hits: {llm.cache_hits})")
+        print(f"\nFull report: {out / 'report.md'}\nStructured:  {out / 'run.json'}")
+
+
+if __name__ == "__main__":
+    main()
