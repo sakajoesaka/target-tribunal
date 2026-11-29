@@ -144,7 +144,8 @@ function Section({ n, title, intro }: { n: number; title: string; intro?: string
   return (
     <View style={{ marginBottom: 12 }} wrap={false} minPresenceAhead={80}>
       <View style={[s.row, { alignItems: "baseline", borderBottomWidth: 1.5, borderBottomColor: C.accent, paddingBottom: 5 }]}>
-        <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 13, color: C.accent, width: 24 }}>{n}</Text>
+        {/* same lineHeight as the title, or the baselines do not line up */}
+        <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 13, lineHeight: 1.3, color: C.accent, width: 24 }}>{n}</Text>
         <Text style={s.h2}>{title}</Text>
       </View>
       {intro ? <Text style={[s.small, { marginTop: 6 }]}>{intro}</Text> : null}

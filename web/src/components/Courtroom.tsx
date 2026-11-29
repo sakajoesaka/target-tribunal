@@ -2,11 +2,26 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { meterAt, waitingOn, type Beat } from "@/lib/beats";
-import { CAST, CATEGORY_COLOR, type Who } from "@/lib/cast";
+import { play } from "@/lib/audio";
+import { CAST, CATEGORY_COLOR, VOICE, type Who } from "@/lib/cast";
 import type { TrialState } from "@/lib/types";
 import { Sprite } from "./Sprite";
 import { Starfield } from "./Starfield";
 import { Hud } from "./Stage";
+
+/** Shows how long the court has been waiting on an agent. */
+function Waiting({ label }: { label: string }) {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setSecs((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className="pixel muted" style={{ fontSize: 9, maxWidth: 250 }}>
+      {label}<span className="blink">…</span>{secs > 1 ? ` ${secs}s` : ""}
+    </span>
+  );
+}
 
 const STAMP_COLOR = {
   verified: "var(--verified)",
@@ -17,6 +32,7 @@ const STAMP_COLOR = {
 } as const;
 
 const CPS = 60; // typewriter speed, characters per second
+const BLIP_MS = 68; // minimum gap between dialogue blips
 
 interface Props {
   trial: TrialState;
@@ -51,11 +67,22 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
     }
     setTyped(0);
     let raf = 0;
+    let shown = 0;
+    let lastBlip = 0;
+    const rate = VOICE[beat.who] ?? 1;
     const start = performance.now();
     const tick = (now: number) => {
       const n = Math.min(beat.text.length, Math.floor(((now - start) / 1000) * CPS));
       // Never move backwards: a skip (typed = full length) must not be undone by the next frame.
       setTyped((prev) => (n > prev ? n : prev));
+      if (n > shown) {
+        const ch = beat.text[n - 1];
+        if (now - lastBlip >= BLIP_MS && ch && ch.trim()) {
+          lastBlip = now;
+          play("blip", { rate: rate * (0.97 + Math.random() * 0.06), gain: 0.5 });
+        }
+        shown = n;
+      }
       if (n < beat.text.length) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -132,7 +159,7 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
 
       <div style={{ display: "flex", height: 700 }}>
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-          <Scene speaker={beat.who} beat={beat} />
+          <Scene speaker={beat.who} beat={beat} talking={typing} />
 
           <div className="dialogue-wrap">
             <div className="dialogue" style={{ borderColor: sp.color }} onClick={next}>
@@ -166,7 +193,7 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
                   {canFinish ? (
                     <button type="button" className="btn btn-primary pulse" onClick={onVerdict}>Hear verdict ▶</button>
                   ) : waiting && !typing && atEnd ? (
-                    <span className="pixel muted" style={{ fontSize: 9, maxWidth: 220 }}>{waiting}<span className="blink">…</span></span>
+                    <Waiting label={waiting} />
                   ) : (
                     <button type="button" className="btn btn-primary" onClick={next} disabled={atEnd && !typing}>Next ▶</button>
                   )}
@@ -206,7 +233,7 @@ function SkyWindow({ left, moon, seed }: { left: number; moon?: boolean; seed: n
 }
 
 /** The courtroom picture. Memoised on speaker + beat so typing doesn't re-render it. */
-const Scene = memo(function Scene({ speaker, beat }: { speaker: Who; beat: Beat }) {
+const Scene = memo(function Scene({ speaker, beat, talking }: { speaker: Who; beat: Beat; talking: boolean }) {
   const spot = CAST[speaker].spot;
   const cls = (who: Who) => `cast${who === speaker ? " bob" : " dim"}`;
   const s = beat.stamp;
@@ -221,18 +248,18 @@ const Scene = memo(function Scene({ speaker, beat }: { speaker: Who; beat: Beat 
         <div className="plaque pixel" aria-label={`Stage of the trial: ${plaqueText(beat.phase)}`}>{plaqueText(beat.phase)}</div>
         <div className="spot" aria-hidden="true" style={{ height: spot.h, transform: `translateX(${spot.left}px)` }} />
 
-        <div className={cls("judge")} style={{ position: "absolute", left: 416, top: 40 }}><Sprite who="judge" px={7} /></div>
+        <div className={cls("judge")} style={{ position: "absolute", left: 416, top: 40 }}><Sprite who="judge" px={7} mouth talking={talking && speaker === "judge"} /></div>
         <div className="wood" style={{ left: 272, top: 136, width: 400, height: 112 }}>
           <span className="pixel" style={{ fontSize: 10, background: "var(--wood-lo)", padding: "8px 12px" }}>The Hon. Judge Owl</span>
         </div>
 
-        <div className={cls("bull")} style={{ position: "absolute", left: 96, top: 184 }}><Sprite who="bull" px={8} /></div>
+        <div className={cls("bull")} style={{ position: "absolute", left: 96, top: 184 }}><Sprite who="bull" px={8} mouth talking={talking && speaker === "bull"} /></div>
         <div className="wood" style={{ left: 72, top: 300, width: 176, height: 120 }}>
           <span className="pixel" style={{ fontSize: 12, color: "var(--ink)", background: "var(--bull)", padding: "6px 10px" }}>Bull</span>
           <span style={{ fontSize: 20 }}>for the program</span>
         </div>
 
-        <div className={cls("bear")} style={{ position: "absolute", left: 720, top: 184 }}><Sprite who="bear" px={8} /></div>
+        <div className={cls("bear")} style={{ position: "absolute", left: 720, top: 184 }}><Sprite who="bear" px={8} mouth talking={talking && speaker === "bear"} /></div>
         <div className="wood" style={{ left: 696, top: 300, width: 176, height: 120 }}>
           <span className="pixel" style={{ fontSize: 12, color: "var(--ink)", background: "var(--bear)", padding: "6px 10px" }}>Bear</span>
           <span style={{ fontSize: 20 }}>against</span>
@@ -240,7 +267,9 @@ const Scene = memo(function Scene({ speaker, beat }: { speaker: Who; beat: Beat 
 
         <div className="witness-stand">
           <div className="witness-row">
-            {WITNESSES.map((w) => <div key={w} className={cls(w)}><Sprite who={w} px={4} /></div>)}
+            {WITNESSES.map((w) => (
+              <div key={w} className={cls(w)}><Sprite who={w} px={4} mouth talking={talking && speaker === w} /></div>
+            ))}
           </div>
           <div className="witness-rail" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <span key={i} />)}</div>
           <div className="pixel muted" style={{ marginTop: 8, textAlign: "center", fontSize: 10 }}>Expert witnesses</div>

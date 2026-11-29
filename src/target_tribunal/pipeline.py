@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -39,11 +40,20 @@ def stream_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, 
 
     yield {"type": "phase", "phase": "investigation"}
     warnings = []
+    # All four work at once and each report is sent the moment it lands.
     for key, spec in prompts.INVESTIGATORS.items():
         yield {"type": "investigating", "agent": key, "title": spec["title"]}
-        if w := investigate_one(key, case_file, llm):
-            warnings.append(w)
-        yield {"type": "report", "agent": key, "title": spec["title"], "report": case_file.reports[key].model_dump()}
+    with ThreadPoolExecutor(max_workers=len(prompts.INVESTIGATORS)) as pool:
+        pending = {pool.submit(investigate_one, key, case_file, llm): key for key in prompts.INVESTIGATORS}
+        for fut in as_completed(pending):
+            key = pending[fut]
+            if w := fut.result():
+                warnings.append(w)
+            yield {
+                "type": "report", "agent": key,
+                "title": prompts.INVESTIGATORS[key]["title"],
+                "report": case_file.reports[key].model_dump(),
+            }
 
     yield {"type": "phase", "phase": "debate"}
     turns = []

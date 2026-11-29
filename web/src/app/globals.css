@@ -77,6 +77,14 @@ a { color: var(--judge); }
 
 /* ---------- sprites ---------- */
 .sprite { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* talking: swap between the closed and open mouth frames (opacity only) */
+.mouth { position: relative; }
+.mouth .frame-open { position: absolute; inset: 0; opacity: 0; }
+@keyframes mouth-closed { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes mouth-open { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.mouth.talking .frame-closed { animation: mouth-closed 0.16s steps(1) infinite; }
+.mouth.talking .frame-open { animation: mouth-open 0.16s steps(1) infinite; }
 .cast { transition: opacity 220ms ease-out; }
 .cast.dim { opacity: 0.45; }
 
@@ -107,6 +115,7 @@ a { color: var(--judge); }
 @media (prefers-reduced-motion: reduce) {
   .bob, .blink, .pulse, .idle, .busy, .cheer, .star-layer, .twinkle, .shooting-star, .cloud, .moon,
   .rise, .cell-in, .gavel { animation: none; opacity: 1; transform: none; }
+  .mouth.talking .frame-closed, .mouth.talking .frame-open { animation: none; }
   .stamp, .slam { animation-duration: 1ms !important; }
 }
 

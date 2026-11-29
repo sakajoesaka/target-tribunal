@@ -34,7 +34,7 @@ export function Discovery({ trial, onEnter, onCancel }: { trial: TrialState; onE
           <div style={{ flex: 1, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 16 }}>
             {INVESTIGATORS.map((k, idx) => {
               const report = trial.reports[k];
-              const working = trial.investigating === k;
+              const working = trial.investigating.includes(k);
               const status = report ? "Report filed" : working ? "Working" : trial.case ? "Waiting" : "Fetching data";
               const filled = report ? 10 : working ? 6 : 0;
               return (

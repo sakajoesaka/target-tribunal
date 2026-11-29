@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { play } from "@/lib/audio";
 import type { Scorecard, TrialState } from "@/lib/types";
 import { Sprite } from "./Sprite";
 import { Starfield } from "./Starfield";
@@ -37,6 +38,11 @@ function Gavel() {
 
 export function Verdict({ trial, onReplay, onNew }: { trial: TrialState; onReplay: () => void; onNew: () => void }) {
   const [pdfState, setPdfState] = useState<"idle" | "busy" | "error">("idle");
+  // the gavel lands with the stamp
+  useEffect(() => {
+    const t = setTimeout(() => play("gavel", { gain: 0.9 }), 260);
+    return () => clearTimeout(t);
+  }, []);
   const v = trial.verdict;
   if (!v || !trial.case) return null;
   const d = DECISION[v.decision];

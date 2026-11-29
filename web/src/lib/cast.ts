@@ -10,6 +10,17 @@ export interface CastMember {
   spot: { left: number; h: number };
 }
 
+/** Playback rate for the dialogue blip, so each character sounds different. */
+export const VOICE: Record<Who, number> = {
+  judge: 0.72,
+  bull: 0.88,
+  bear: 0.8,
+  biologist: 1.18,
+  geneticist: 1.06,
+  chemist: 1.26,
+  clinician: 0.98,
+};
+
 export const CAST: Record<Who, CastMember> = {
   judge: { name: "Judge Owl", role: "Presiding", color: "var(--judge)", spot: { left: 362, h: 160 } },
   bull: { name: "The Bull", role: "For", color: "var(--bull)", spot: { left: 50, h: 320 } },

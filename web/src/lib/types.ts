@@ -93,7 +93,7 @@ export interface TrialState {
   case?: Case;
   evidence: Evidence[];
   reports: Partial<Record<InvestigatorKey, Report>>;
-  investigating?: InvestigatorKey;
+  investigating: InvestigatorKey[];
   turns: Turn[];
   warnings: CitationWarning[];
   verdict?: Verdict;
@@ -103,13 +103,14 @@ export interface TrialState {
 }
 
 export const emptyTrial = (mode: TrialState["mode"], rounds: number): TrialState => ({
-  mode, rounds, phase: "evidence", evidence: [], reports: {}, turns: [], warnings: [], logs: [],
+  mode, rounds, phase: "evidence", evidence: [], reports: {}, investigating: [], turns: [], warnings: [], logs: [],
 });
 
 export function trialFromRun(run: Run, mode: TrialState["mode"] = "demo"): TrialState {
   const rounds = Math.max(1, ...run.debate.map((t) => t.round));
   return {
     mode, rounds, phase: "done",
+    investigating: [],
     case: run.case_file.case,
     evidence: run.case_file.evidence,
     reports: run.case_file.reports as TrialState["reports"],

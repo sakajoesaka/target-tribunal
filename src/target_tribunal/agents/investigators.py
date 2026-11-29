@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
 from ..llm import LLM
 from ..models import CaseFile, CitationWarning, InvestigatorReport
 from . import prompts
@@ -24,11 +26,16 @@ def investigate_one(key: str, case_file: CaseFile, llm: LLM) -> CitationWarning 
 
 
 def investigate(case_file: CaseFile, llm: LLM, log=print) -> list[CitationWarning]:
+    """Run all investigators concurrently; they read different evidence and
+    never see each other's reports, so there is nothing to serialise."""
     warnings: list[CitationWarning] = []
-    for key, spec in prompts.INVESTIGATORS.items():
+    for spec in prompts.INVESTIGATORS.values():
         log(f"• {spec['title']} is analysing {', '.join(sorted(spec['categories']))} evidence…")
-        if w := investigate_one(key, case_file, llm):
-            warnings.append(w)
+    with ThreadPoolExecutor(max_workers=len(prompts.INVESTIGATORS)) as pool:
+        futures = {pool.submit(investigate_one, key, case_file, llm): key for key in prompts.INVESTIGATORS}
+        for fut in as_completed(futures):
+            if w := fut.result():
+                warnings.append(w)
     return warnings
 
 

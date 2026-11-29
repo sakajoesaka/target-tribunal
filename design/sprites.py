@@ -34,6 +34,32 @@ SCI = [
 ]
 GOGGLES = SCI[:5] + ["...kGGGffGGGk..."] + SCI[6:]
 
+# Mouth-open frame: pixels to overwrite for the "talking" version of each
+# sprite, as (row, column, palette key). Paired with the closed-mouth frame,
+# these two images alternate while a character speaks.
+TALK: dict[str, list[tuple[int, int, str]]] = {
+    # owl beak opens downward
+    "judge": [(9, 7, "y"), (9, 8, "y")],
+    # bull: dark gap under the muzzle
+    "bull": [(10, 6, "n"), (10, 7, "n"), (10, 8, "n"), (10, 9, "n")],
+    # bear: dark gap under the snout
+    "bear": [(11, 7, "g"), (11, 8, "g")],
+    # scientists share one face: the mouth row grows downward
+    "biologist": [(8, 7, "m"), (8, 8, "m")],
+    "geneticist": [(8, 7, "m"), (8, 8, "m")],
+    "chemist": [(8, 7, "m"), (8, 8, "m")],
+    "clinician": [(8, 7, "m"), (8, 8, "m")],
+}
+
+
+def with_mouth_open(rows: list[str], patch: list[tuple[int, int, str]]) -> list[str]:
+    grid = [list(r.ljust(16, ".")[:16]) for r in rows]
+    for r, c, ch in patch:
+        if r < len(grid):
+            grid[r][c] = ch
+    return ["".join(r) for r in grid]
+
+
 SPRITES: dict[str, tuple[list[str], dict[str, str]]] = {
     "judge": ([
         "................",
@@ -122,4 +148,6 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for who, (rows, palette) in SPRITES.items():
         (out / f"{who}.png").write_bytes(render(rows, palette))
-        print(f"wrote {out / who}.png")
+        talking = with_mouth_open(rows, TALK[who])
+        (out / f"{who}-talk.png").write_bytes(render(talking, palette))
+        print(f"wrote {who}.png and {who}-talk.png")

@@ -8,6 +8,7 @@ no agent code changes.
 
 from __future__ import annotations
 
+import threading
 import time
 from abc import ABC, abstractmethod
 from typing import TypeVar
@@ -29,19 +30,27 @@ class LLM(ABC):
         self._last_call = 0.0
         self.calls_made = 0
         self.cache_hits = 0
+        # agents can run concurrently, so pacing and counters need guarding
+        self._lock = threading.Lock()
 
     def complete(self, system: str, prompt: str, schema: type[T], temperature: float = 0.4) -> T:
         key = DiskCache.key(self.name, self.model, system, prompt, schema.__name__, temperature)
         if self.cache and (hit := self.cache.get(key)) is not None:
-            self.cache_hits += 1
+            with self._lock:
+                self.cache_hits += 1
             return schema.model_validate(hit)
 
-        wait = self.min_gap_seconds - (time.monotonic() - self._last_call)
+        # Space out the *starts* of calls without holding the lock across the
+        # request itself, so concurrent agents overlap instead of queueing.
+        with self._lock:
+            wait = self.min_gap_seconds - (time.monotonic() - self._last_call)
+            self._last_call = time.monotonic() + max(0.0, wait)
         if wait > 0:
             time.sleep(wait)
+
         result = self._complete(system, prompt, schema, temperature)
-        self._last_call = time.monotonic()
-        self.calls_made += 1
+        with self._lock:
+            self.calls_made += 1
 
         if self.cache:
             self.cache.set(key, result.model_dump())

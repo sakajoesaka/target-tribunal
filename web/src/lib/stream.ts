@@ -19,11 +19,11 @@ export function applyEvent(s: TrialState, ev: Event): TrialState {
     case "case":
       return { ...s, case: ev.case as TrialState["case"], evidence: ev.evidence as TrialState["evidence"] };
     case "investigating":
-      return { ...s, investigating: ev.agent as TrialState["investigating"] };
+      return { ...s, investigating: [...s.investigating, ev.agent as TrialState["investigating"][number]] };
     case "report":
       return {
         ...s,
-        investigating: undefined,
+        investigating: s.investigating.filter((a) => a !== ev.agent),
         reports: { ...s.reports, [ev.agent as string]: ev.report },
         logs: [...s.logs, `${ev.title}: report filed`],
       };

@@ -19,3 +19,6 @@ runs/
 
 # macOS
 .DS_Store
+
+# large third-party audio source (the derived blip is committed instead)
+design/audio-source/

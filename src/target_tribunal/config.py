@@ -37,7 +37,9 @@ class Settings:
             # On Vercel only /tmp is writable (and it is per-instance, not permanent).
             cache_dir=Path(os.getenv("TRIBUNAL_CACHE_DIR", "/tmp/tribunal-cache" if os.getenv("VERCEL") else ".cache")),
             runs_dir=Path(os.getenv("TRIBUNAL_RUNS_DIR", "/tmp/tribunal-runs" if os.getenv("VERCEL") else "runs")),
-            # Free-tier Gemini quotas are small; pacing calls avoids 429s.
-            min_seconds_between_llm_calls=float(os.getenv("TRIBUNAL_MIN_CALL_GAP", "4")),
+            # Small stagger between call starts. Rate-limit errors are retried
+            # with the server's suggested delay, so this only has to stop a
+            # burst of concurrent agents hitting the quota at the same instant.
+            min_seconds_between_llm_calls=float(os.getenv("TRIBUNAL_MIN_CALL_GAP", "0.6")),
             http_cache_ttl_hours=float(os.getenv("TRIBUNAL_HTTP_CACHE_TTL_HOURS", "168")),
         )
