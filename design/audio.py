@@ -41,12 +41,20 @@ def save(path: Path, x: np.ndarray, sr: int = SR) -> None:
 
 def decode(src: Path) -> tuple[np.ndarray, int]:
     """Any audio file -> mono float32, via the decoder built into macOS."""
+    if not src.is_file():
+        raise SystemExit(
+            f"No such audio file: {src}\n"
+            "Pass the real path to a sound file, for example:\n"
+            "  uv run python design/audio.py ~/Downloads/my-blip.mp3"
+        )
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "decoded.wav"
-        subprocess.run(
+        done = subprocess.run(
             ["afconvert", "-f", "WAVE", "-d", f"LEI16@{SR}", "-c", "1", str(src), str(wav)],
-            check=True, capture_output=True,
+            capture_output=True, text=True,
         )
+        if done.returncode != 0:
+            raise SystemExit(f"Could not decode {src.name}: {done.stderr.strip() or 'afconvert failed'}")
         with wave.open(str(wav)) as w:
             sr = w.getframerate()
             a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)

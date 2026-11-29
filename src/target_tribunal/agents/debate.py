@@ -6,6 +6,7 @@ from ..llm import LLM
 from ..models import Argument, CaseFile, CitationWarning, DebateTurn, Verdict
 from . import prompts
 from .citations import cite, enforce
+from .clerk import check_turn, render_findings
 from .investigators import render_reports
 
 
@@ -23,6 +24,10 @@ def render_turn(t: DebateTurn) -> str:
         lines += [f"- {p.claim}{cite(p.evidence_ids)}" for p in a.rebuttals]
     if a.concessions:
         lines.append("Concedes: " + "; ".join(a.concessions))
+    faults = [c for c in t.checks if c.verdict != "supported"]
+    if faults:
+        lines.append("CLERK RULED AGAINST THIS SPEAKER:")
+        lines += [f"- {c.verdict.upper()}: \"{c.claim[:120]}\" — {c.reason}" for c in faults]
     return "\n".join(lines)
 
 
@@ -61,6 +66,8 @@ def debate_turns(case_file: CaseFile, llm: LLM, rounds: int = 2, log=print):
             arg = llm.complete(systems[side], prompt, Argument, temperature=0.6)
             warning = enforce(arg, valid, f"{side} r{r}")
             turn = DebateTurn(agent=side, round=r, argument=arg)
+            log(f"• Clerk is checking {side}'s citations…")
+            check_turn(case_file, turn, llm)
             turns.append(turn)
             yield turn, warning
 
@@ -79,6 +86,7 @@ def judge(case_file: CaseFile, turns: list[DebateTurn], warnings: list[CitationW
     prompt = prompts.JUDGE_TASK.format(
         question=question(case_file), evidence=case_file.evidence_block(), reports=render_reports(case_file),
         transcript=render_transcript(turns), audit=audit or "All citations were valid.",
+        clerk=render_findings(turns),
     )
     verdict = llm.complete(prompts.JUDGE_SYSTEM.format(rules=prompts.GROUND_RULES), prompt, Verdict, temperature=0.2)
     if w := enforce(verdict, case_file.evidence_ids(), "judge"):

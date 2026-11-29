@@ -11,7 +11,7 @@
  */
 
 import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import type { Evidence, Point, Run, Scorecard } from "./types";
+import type { CheckedClaim, Evidence, Point, Run, Scorecard } from "./types";
 
 Font.registerHyphenationCallback((word) => [word]); // never break words across lines
 
@@ -210,6 +210,12 @@ export function ReportDocument({ run }: { run: Run }) {
     .filter(([, n]) => n > 0);
   const ranked = SCORES.map(([k, label]) => [v.scorecard[k], label] as const).sort((a, b) => a[0] - b[0]);
   const invalidCount = run.warnings.reduce((n, w) => n + w.invalid_ids.length, 0);
+  const faults: { side: string; round: number; c: CheckedClaim }[] = run.debate.flatMap((t) =>
+    (t.checks ?? [])
+      .filter((c) => c.verdict !== "supported")
+      .map((c) => ({ side: t.agent === "bull" ? "For" : "Against", round: t.round, c })),
+  );
+  const checked = run.debate.reduce((n, t) => n + (t.checks?.length ?? 0), 0);
   const contents = [
     "Verdict and reasoning",
     "Opposing arguments",
@@ -429,6 +435,47 @@ export function ReportDocument({ run }: { run: Run }) {
         })}
       </Page>
 
+      {/* ------------------------------------------------- 2.3 clerk findings */}
+      {checked > 0 && (
+        <Page size="A4" style={s.page} layout={chrome(title)}>
+          <Text style={[s.h3, { marginBottom: 5 }]}>2.3 The clerk&apos;s findings</Text>
+          <Text style={[s.small, { marginBottom: 10 }]}>
+            Every cited claim was re-read against the exact exhibits it cited. {checked} claim
+            {checked === 1 ? " was" : "s were"} examined; {faults.length || "none"}
+            {faults.length === 1 ? " was" : " were"} found to outrun the evidence. The judge was shown these
+            findings and told to treat an unsupported claim as a serious blow to that side.
+          </Text>
+          {faults.length === 0 ? (
+            <Text style={s.body}>Every cited claim said what its exhibits say.</Text>
+          ) : (
+            <>
+              <View style={[s.row, { borderBottomWidth: 1, borderBottomColor: C.ink, paddingBottom: 4 }]}>
+                <Text style={[s.label, { width: 54 }]}>SIDE</Text>
+                <Text style={[s.label, { width: 42 }]}>ROUND</Text>
+                <Text style={[s.label, { width: 66 }]}>RULING</Text>
+                <Text style={[s.label, { flex: 1 }]}>CLAIM AND WHAT THE EXHIBITS SHOW</Text>
+              </View>
+              {faults.map(({ side, round, c }, i) => (
+                <View key={i} wrap={false}
+                  style={[s.row, { paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: C.hair, backgroundColor: i % 2 ? C.tint : undefined }]}>
+                  <Text style={{ fontFamily: "Helvetica", fontSize: 8.5, width: 54, paddingLeft: 3, color: side === "For" ? C.bull : C.bear }}>{side}</Text>
+                  <Text style={{ fontFamily: "Helvetica", fontSize: 8.5, width: 42, color: C.muted }}>{round}</Text>
+                  <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 7.5, width: 66, color: c.verdict === "unsupported" ? C.bad : C.mid }}>
+                    {c.verdict.toUpperCase()}
+                  </Text>
+                  <View style={{ flex: 1, paddingRight: 3 }}>
+                    <Text style={{ fontSize: 9, lineHeight: 1.45 }}>{c.claim}</Text>
+                    <Text style={{ fontSize: 8.5, lineHeight: 1.45, color: C.muted, marginTop: 2 }}>
+                      Clerk: {c.reason} (cited {c.evidence_ids.join(", ")})
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </>
+          )}
+        </Page>
+      )}
+
       {/* -------------------------------------------- 3. investigator reports */}
       <Page size="A4" style={s.page} layout={chrome(title)}>
         <Section
@@ -515,7 +562,9 @@ export function ReportDocument({ run }: { run: Run }) {
           Evidence was gathered automatically from Open Targets, ChEMBL and ClinicalTrials.gov and converted into
           numbered exhibits by code. Four specialist agents each analysed one slice of that evidence. Two further
           agents then argued for and against starting a programme over {rounds} round{rounds > 1 ? "s" : ""}, citing
-          exhibits by number. A judge agent scored six dimensions and delivered the verdict in Section 1. Citations
+          exhibits by number. After every turn a clerk agent re-read each cited claim against the exact exhibits it
+          cited and ruled it supported, overstated or unsupported; those rulings went to the judge. A judge agent
+          then scored six dimensions and delivered the verdict in Section 1. Citations
           were checked against the ledger after every step, and any exhibit number that does not exist was removed
           before the judge saw the argument.
         </Text>
@@ -527,6 +576,8 @@ export function ReportDocument({ run }: { run: Run }) {
           ["Model calls", run.llm.calls != null ? String(run.llm.calls) : "unknown"],
           ["Exhibits", String(evidence.length)],
           ["Invalid citations removed", String(invalidCount)],
+          ["Claims examined by the clerk", String(checked)],
+          ["Claims the exhibits did not carry", String(faults.length)],
           ["Report generated", date],
         ] as const).map(([k, val]) => (
           <View key={k} style={[s.row, { paddingVertical: 3.5, borderBottomWidth: 0.5, borderBottomColor: C.hair }]}>

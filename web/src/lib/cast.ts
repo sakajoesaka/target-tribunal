@@ -1,6 +1,6 @@
 import type { Category } from "./types";
 
-export type Who = "judge" | "bull" | "bear" | "biologist" | "geneticist" | "chemist" | "clinician";
+export type Who = "judge" | "clerk" | "bull" | "bear" | "biologist" | "geneticist" | "chemist" | "clinician";
 
 export interface CastMember {
   name: string;
@@ -13,6 +13,7 @@ export interface CastMember {
 /** Playback rate for the dialogue blip, so each character sounds different. */
 export const VOICE: Record<Who, number> = {
   judge: 0.72,
+  clerk: 1.0,
   bull: 0.88,
   bear: 0.8,
   biologist: 1.18,
@@ -23,6 +24,7 @@ export const VOICE: Record<Who, number> = {
 
 export const CAST: Record<Who, CastMember> = {
   judge: { name: "Judge Owl", role: "Presiding", color: "var(--judge)", spot: { left: 362, h: 160 } },
+  clerk: { name: "The Clerk", role: "Checks the evidence", color: "var(--clerk)", spot: { left: 506, h: 200 } },
   bull: { name: "The Bull", role: "For", color: "var(--bull)", spot: { left: 50, h: 320 } },
   bear: { name: "The Bear", role: "Against", color: "var(--bear)", spot: { left: 674, h: 320 } },
   // witness stand: left 292, four 90px seats → seat centres 337, 427, 517, 607

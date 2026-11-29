@@ -40,12 +40,27 @@ export interface Argument {
   points: Point[];
   rebuttals: Point[];
   concessions: string[];
+  /** The speaker's private thought. Absent in runs made before the clerk existed. */
+  aside?: string;
+}
+
+export type ClaimVerdict = "supported" | "overstated" | "unsupported";
+
+/** The clerk's ruling on one cited claim. */
+export interface CheckedClaim {
+  section: "point" | "rebuttal";
+  i: number;
+  claim: string;
+  evidence_ids: string[];
+  verdict: ClaimVerdict;
+  reason: string;
 }
 
 export interface Turn {
   agent: "bull" | "bear";
   round: number;
   argument: Argument;
+  checks?: CheckedClaim[];
 }
 
 export interface Scorecard {
@@ -65,6 +80,7 @@ export interface Verdict {
   decisive_points: Point[];
   strongest_bull_point: string;
   strongest_bear_point: string;
+  aside?: string;
   what_would_change_my_mind: string[];
 }
 

@@ -37,6 +37,24 @@ export function Stage({ children }: { children: ReactNode }) {
   );
 }
 
+/** Pixel speaker, drawn on a 16-unit grid so it stays blocky like the sprites. */
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" style={{ display: "block" }}>
+      <path d="M2 6h3v4H2z" fill="currentColor" />
+      <path d="M5 6l4-4v12L5 10z" fill="currentColor" />
+      {muted ? (
+        <path d="M10 4l5 7" stroke="currentColor" strokeWidth="2" fill="none" />
+      ) : (
+        <>
+          <path d="M11 6h1v4h-1z" fill="currentColor" />
+          <path d="M13 4h1v8h-1z" fill="currentColor" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /** Sound on/off, remembered between visits. */
 function MuteButton() {
   // external store, so it stays correct across SSR and remounts
@@ -49,11 +67,11 @@ function MuteButton() {
       aria-label={m ? "Turn sound on" : "Turn sound off"}
       title={m ? "Sound off" : "Sound on"}
       style={{
-        background: "none", border: "none", cursor: "pointer", padding: "4px 2px",
-        fontSize: 14, lineHeight: 1, color: m ? "var(--line)" : "var(--judge)",
+        background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex",
+        color: m ? "var(--line)" : "var(--judge)",
       }}
     >
-      {m ? "🔇" : "🔊"}
+      <SpeakerIcon muted={m} />
     </button>
   );
 }

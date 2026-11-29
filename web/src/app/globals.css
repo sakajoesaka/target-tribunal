@@ -18,6 +18,7 @@
   --judge: #ffd23f;
   --witness: #b388ff;
   --verified: #8ee08e;
+  --clerk: #b9c4e0;
   --struck: #ff6b81;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -153,6 +154,21 @@ a { color: var(--judge); }
 .plaque { position: absolute; left: 340px; top: 8px; width: 264px; height: 28px; display: grid; place-items: center; background: var(--wood-lo); border: 4px solid var(--wood-hi); font-size: 10px; color: var(--judge); }
 
 /* witness stand: four equal seats behind an evenly posted rail */
+/* clickable characters and their thought bubbles */
+.actor-slot { position: relative; }
+.actor { display: block; padding: 0; margin: 0; background: none; border: none; cursor: pointer; }
+.actor:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.thought-bubble {
+  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  z-index: 6; width: 260px; display: flex; flex-direction: column; gap: 5px;
+  padding: 10px 12px; background: var(--ink); border: 4px solid var(--line); box-shadow: 4px 4px 0 #000;
+  animation: rise 0.18s ease-out both;
+}
+.thought-bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -14px; margin-left: -5px;
+  width: 10px; height: 10px; background: var(--ink); border: 4px solid var(--line); border-top: none; border-left: none;
+}
+
 .witness-stand { position: absolute; left: 292px; top: 288px; width: 360px; }
 .witness-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; height: 64px; }
 .witness-rail {

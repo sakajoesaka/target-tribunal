@@ -49,6 +49,7 @@ TALK: dict[str, list[tuple[int, int, str]]] = {
     "geneticist": [(8, 7, "m"), (8, 8, "m")],
     "chemist": [(8, 7, "m"), (8, 8, "m")],
     "clinician": [(8, 7, "m"), (8, 8, "m")],
+    "clerk": [(8, 7, "m"), (8, 8, "m")],
 }
 
 
@@ -118,6 +119,24 @@ SPRITES: dict[str, tuple[list[str], dict[str, str]]] = {
     "biologist": (SCI, {"h": "#3b2a1a", "f": "#f1c27d", "m": "#c97b5a", "W": "#f2ecdc", "c": "#8ee08e"}),
     "geneticist": (SCI, {"h": "#b388ff", "f": "#8d5524", "m": "#5e3517", "W": "#f2ecdc", "c": "#b388ff"}),
     "chemist": (GOGGLES, {"h": "#e8e8e8", "f": "#e0ac69", "m": "#a66a3f", "W": "#f2ecdc", "c": "#ff6b81", "G": "#4cc9f0"}),
+    "clerk": ([
+        "................",
+        ".....kkkkkk.....",
+        "....khhhhhhk....",
+        "...khhhhhhhhk...",
+        "...kffffffffk...",
+        "...kfkffffGGk...",
+        "...kffffffffk...",
+        "....kffmmffk....",
+        ".....kffffk.....",
+        "...kRRRRRRRRk...",
+        "..kRRRRwwRRRRk..",
+        "..kRRRwwwwRRRk..",
+        "..kRRRRwwRRRRk..",
+        "..kRRRRRRRRRRk..",
+        "...kkkkkkkkkk...",
+        "................",
+    ], {"h": "#c9c4d6", "f": "#e8c49a", "m": "#a8655a", "R": "#2f2a4d", "w": "#f2ecdc", "G": "#ffd23f"}),
     "clinician": (SCI, {"h": "#1a1a1a", "f": "#c68642", "m": "#7a4a26", "W": "#5fb3a5", "c": "#2a6f66"}),
 }
 

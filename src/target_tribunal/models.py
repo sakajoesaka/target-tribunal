@@ -71,6 +71,37 @@ class Argument(BaseModel):
     points: list[Point]
     rebuttals: list[Point] = Field(description="Direct responses to the opponent's previous points. Empty in opening statements.")
     concessions: list[str] = Field(description="Opponent points you accept as valid. Honesty is rewarded by the judge.")
+    aside: str = Field(
+        description="One short private thought, in character, about how the debate is going: what worries you, "
+        "or what you plan to do next. Never spoken aloud in court."
+    )
+
+
+# ----------------------------------------------- the clerk's evidence check --
+ClaimVerdict = Literal["supported", "overstated", "unsupported"]
+
+
+class ClaimCheck(BaseModel):
+    """The clerk's ruling on one cited claim (what the LLM returns)."""
+
+    index: int = Field(description="The number of the claim being judged, exactly as given to you.")
+    verdict: ClaimVerdict
+    reason: str = Field(description="One sentence naming precisely what the exhibits do or do not show.")
+
+
+class FactCheck(BaseModel):
+    checks: list[ClaimCheck]
+
+
+class CheckedClaim(BaseModel):
+    """A claim paired with the clerk's ruling on it (what we store and show)."""
+
+    section: Literal["point", "rebuttal"]
+    i: int
+    claim: str
+    evidence_ids: list[str]
+    verdict: ClaimVerdict
+    reason: str
 
 
 class Scorecard(BaseModel):
@@ -92,6 +123,7 @@ class Verdict(BaseModel):
     decisive_points: list[Point] = Field(description="The evidence-backed points that decided the case.")
     strongest_bull_point: str
     strongest_bear_point: str
+    aside: str = Field(description="One short private remark, in character, as you hand down the ruling.")
     what_would_change_my_mind: list[str] = Field(description="Specific evidence or experiments that would flip the verdict.")
 
 
@@ -105,6 +137,7 @@ class DebateTurn(BaseModel):
     agent: Literal["bull", "bear"]
     round: int
     argument: Argument
+    checks: list[CheckedClaim] = Field(default_factory=list)
 
 
 class CaseFile(BaseModel):

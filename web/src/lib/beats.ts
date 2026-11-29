@@ -14,7 +14,7 @@
 import type { Who } from "./cast";
 import { INVESTIGATORS, type TrialState, type Turn } from "./types";
 
-export type StampKind = "verified" | "uncited" | "struck" | "concession" | "gavel";
+export type StampKind = "verified" | "uncited" | "struck" | "challenged" | "overstated" | "concession" | "gavel";
 
 export interface Beat {
   key: string;
@@ -25,15 +25,22 @@ export interface Beat {
   stamp?: { kind: StampKind; label: string; detail: string };
   /** Credibility shift toward the Bull (positive) or the Bear (negative). */
   delta: number;
+  /** Index into trial.turns, when this beat came from a debate turn. */
+  turn?: number;
 }
 
 const STAMP_LABEL: Record<StampKind, string> = {
   verified: "✓ Verified",
   uncited: "? Uncited",
   struck: "✗ Struck",
+  challenged: "✗ Unsupported",
+  overstated: "! Overstated",
   concession: "Concession",
   gavel: "Deliberating",
 };
+
+/** What a clerk ruling costs the side that made the claim. */
+const PENALTY: Record<"unsupported" | "overstated", number> = { unsupported: 10, overstated: 5 };
 
 // The dialogue box holds 4 lines (~180 characters of VT323 at 28px). Measured in Chrome.
 const MAX_CHARS = 170;
@@ -111,29 +118,57 @@ export function buildBeats(s: TrialState): Beat[] {
     const sign = t.agent === "bull" ? 1 : -1;
     const phase = `Round ${t.round}/${s.rounds}`;
     const a = t.argument;
+    const ruling = (section: "point" | "rebuttal", i: number) =>
+      t.checks?.find((c) => c.section === section && c.i === i && c.verdict !== "supported");
+
+    /** The clerk interrupts the moment a claim outruns its exhibits. */
+    const objection = (section: "point" | "rebuttal", i: number) => {
+      const c = ruling(section, i);
+      if (!c) return;
+      const cost = PENALTY[c.verdict as "unsupported" | "overstated"];
+      beats.push({
+        key: `t${ti}-${section}${i}-clerk`, who: "clerk", phase, cites: c.evidence_ids,
+        delta: -sign * cost, turn: ti,
+        stamp: stamp(c.verdict === "unsupported" ? "challenged" : "overstated", `−${cost} credibility`),
+        text: `${c.verdict === "unsupported" ? "Objection" : "A moment"}. ${c.reason}`,
+      });
+    };
 
     a.points.slice(0, 3).forEach((p, i) => {
       const cited = p.evidence_ids.length > 0;
-      const d = cited ? 8 : 2;
+      const faulted = !!ruling("point", i);
+      // a claim the clerk is about to strike earns nothing for being cited
+      const d = faulted ? 0 : cited ? 8 : 2;
       pushPaged(beats, {
-        who: t.agent, phase, cites: p.evidence_ids, delta: sign * d,
-        stamp: cited ? stamp("verified", `+${d} credibility`) : stamp("uncited", "background knowledge, low weight"),
+        who: t.agent, phase, cites: p.evidence_ids, delta: sign * d, turn: ti,
+        stamp: faulted
+          ? undefined
+          : cited
+            ? stamp("verified", `+${d} credibility`)
+            : stamp("uncited", "background knowledge, low weight"),
       }, p.claim, `t${ti}-p${i}`);
+      objection("point", i);
     });
 
     a.rebuttals.slice(0, 2).forEach((p, i) => {
       const cited = p.evidence_ids.length > 0;
-      const d = cited ? 6 : 2;
+      const faulted = !!ruling("rebuttal", i);
+      const d = faulted ? 0 : cited ? 6 : 2;
       pushPaged(beats, {
-        who: t.agent, phase, cites: p.evidence_ids, delta: sign * d,
-        stamp: cited ? stamp("verified", `rebuttal, +${d} credibility`) : stamp("uncited", "rebuttal without exhibits"),
+        who: t.agent, phase, cites: p.evidence_ids, delta: sign * d, turn: ti,
+        stamp: faulted
+          ? undefined
+          : cited
+            ? stamp("verified", `rebuttal, +${d} credibility`)
+            : stamp("uncited", "rebuttal without exhibits"),
       }, p.claim, `t${ti}-r${i}`);
+      objection("rebuttal", i);
     });
 
     const warning = s.warnings.find((w) => w.agent === `${t.agent} r${t.round}`);
     if (warning) {
       beats.push({
-        key: `t${ti}-struck`, who: "judge", phase, cites: [], delta: -sign * 8,
+        key: `t${ti}-struck`, who: "judge", phase, cites: [], delta: -sign * 12, turn: ti,
         stamp: stamp("struck", `${warning.invalid_ids.length} fake exhibit${warning.invalid_ids.length > 1 ? "s" : ""}`),
         text: `Order! Exhibit ${warning.invalid_ids.join(", ")} does not exist. Struck from the record.`,
       });
@@ -141,7 +176,7 @@ export function buildBeats(s: TrialState): Beat[] {
 
     a.concessions.slice(0, 1).forEach((c, i) => {
       pushPaged(beats, {
-        who: t.agent, phase, cites: [], delta: -sign * 4,
+        who: t.agent, phase, cites: [], delta: -sign * 4, turn: ti,
         stamp: stamp("concession", `ground given to the ${t.agent === "bull" ? "Bear" : "Bull"}`),
       }, c, `t${ti}-c${i}`);
     });
@@ -171,4 +206,43 @@ export function waitingOn(s: TrialState): string | null {
   if (s.phase !== "debate") return "The witnesses are still testifying";
   const next = s.turns.length % 2 === 0 ? "Bull" : "Bear";
   return `The ${next} is preparing an argument`;
+}
+
+/**
+ * What each character is privately thinking at this point in the trial.
+ * Everything here is real model output: the debaters' asides, the clerk's last
+ * ruling, a witness's own stated gap. Nothing is invented for flavour.
+ */
+export function thoughtsAt(s: TrialState, beats: Beat[], step: number): Partial<Record<Who, string>> {
+  const seen = beats.slice(0, step + 1);
+  const out: Partial<Record<Who, string>> = {};
+
+  for (const side of ["bull", "bear"] as const) {
+    const last = [...seen].reverse().find((b) => b.turn !== undefined && s.turns[b.turn]?.agent === side);
+    const aside = last?.turn !== undefined ? s.turns[last.turn]?.argument.aside : undefined;
+    out[side] = aside || "Weighing what the exhibits will actually carry.";
+  }
+
+  const lastTurnSeen = [...seen].reverse().find((b) => b.turn !== undefined)?.turn;
+  const rulings = s.turns
+    .slice(0, lastTurnSeen === undefined ? 0 : lastTurnSeen + 1)
+    .flatMap((t) => t.checks ?? [])
+    .filter((c) => c.verdict !== "supported");
+  out.clerk = rulings.length
+    ? `${rulings[rulings.length - 1].reason} That is ${rulings.length} claim${rulings.length > 1 ? "s" : ""} now that the exhibits do not carry.`
+    : "Every citation so far says what the speaker claims it says.";
+
+  const atVerdict = seen.some((b) => b.key === "close");
+  out.judge = atVerdict && s.verdict
+    ? s.verdict.aside || "I have what I need to rule."
+    : "Listening. I will score each dimension before I decide anything.";
+
+  for (const key of INVESTIGATORS) {
+    const r = s.reports[key];
+    if (!r) continue;
+    out[key] = r.gaps[0]
+      ? `What my evidence could not tell me: ${r.gaps[0]}`
+      : r.findings[0]?.statement ?? "My report is filed.";
+  }
+  return out;
 }

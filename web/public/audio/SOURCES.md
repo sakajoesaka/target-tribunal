@@ -11,7 +11,8 @@ either confirm the original is free to reuse or replace it: drop a new source
 file in and run
 
 ```bash
-uv run python design/audio.py path/to/new-sound.mp3
+# use a real path to a sound file you have, e.g.
+uv run python design/audio.py ~/Downloads/my-blip.mp3
 ```
 
 Freely licensed alternatives: [Kenney](https://kenney.nl/assets/interface-sounds)
