@@ -96,8 +96,17 @@ a { color: var(--judge); }
 }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .pulse { animation: pulse 1.2s ease-in-out infinite; }
+
+/* verdict page: staggered reveal so the ruling lands piece by piece */
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform, opacity; }
+@keyframes cell-in { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+.cell-in { transform-origin: 0 50%; animation: cell-in 0.22s ease-out both; }
+@keyframes gavel { 0% { transform: rotate(-38deg); } 55% { transform: rotate(10deg); } 72% { transform: rotate(-6deg); } 100% { transform: rotate(0deg); } }
+.gavel { transform-origin: 90% 90%; animation: gavel 0.5s cubic-bezier(0.3, 1, 0.4, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .bob, .blink, .pulse, .idle, .busy, .cheer, .star-layer, .twinkle, .shooting-star, .cloud, .moon { animation: none; }
+  .bob, .blink, .pulse, .idle, .busy, .cheer, .star-layer, .twinkle, .shooting-star, .cloud, .moon,
+  .rise, .cell-in, .gavel { animation: none; opacity: 1; transform: none; }
   .stamp, .slam { animation-duration: 1ms !important; }
 }
 
@@ -176,14 +185,19 @@ a { color: var(--judge); }
 .thought > span:nth-child(3) { animation-delay: 0.3s; }
 
 /* ---------- pixel scrollbars (replace the macOS overlay scrollbar) ---------- */
+.pixel-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain; /* don't scroll the page behind when the list ends */
+  scrollbar-gutter: stable;     /* reserve the track so content never shifts */
+  scrollbar-color: var(--line) var(--ink);
+}
 .pixel-scroll::-webkit-scrollbar { width: 14px; height: 14px; }
 .pixel-scroll::-webkit-scrollbar-track { background: var(--ink); border-left: 2px solid var(--panel-2); }
-.pixel-scroll::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--ink); box-shadow: inset -3px -3px 0 #352f55, inset 3px 3px 0 #6a5f9a; }
-.pixel-scroll::-webkit-scrollbar-thumb:hover { background: var(--judge); box-shadow: inset -3px -3px 0 #b08600, inset 3px 3px 0 #ffe27a; }
+.pixel-scroll::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--ink); min-height: 40px; }
+.pixel-scroll::-webkit-scrollbar-thumb:hover { background: var(--judge); }
+.pixel-scroll::-webkit-scrollbar-thumb:active { background: var(--judge); }
 .pixel-scroll::-webkit-scrollbar-button { display: none; }
-@supports not selector(::-webkit-scrollbar) {
-  .pixel-scroll { scrollbar-color: var(--line) var(--ink); scrollbar-width: auto; }
-}
+.pixel-scroll::-webkit-scrollbar-corner { background: var(--ink); }
 .floor { position: absolute; left: 0; right: 0; top: 300px; bottom: 0; background: #3a2414; border-top: 8px solid var(--wood-hi); }
 .spot {
   position: absolute; top: 0; left: 0; width: 220px; background: rgba(255, 236, 170, 0.12);
@@ -202,8 +216,10 @@ a { color: var(--judge); }
 .dialogue-text { margin: 0; flex: 1; min-height: 0; font-size: 28px; line-height: 28px; }
 
 .locker { width: 336px; background: var(--panel); border-left: 4px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
-.locker-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.exhibit { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 4px solid var(--panel-2); background: var(--panel); content-visibility: auto; contain-intrinsic-size: auto 96px; }
+.locker-list { flex: 1; min-height: 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+/* No content-visibility here: collapsing off-screen cards changes the scroll
+   height as you scroll, which makes the scrollbar jump. 30-ish cards are cheap. */
+.exhibit { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 4px solid var(--panel-2); background: var(--panel); }
 .exhibit.hot { border-color: var(--judge); background: var(--panel-2); }
 .exhibit a { color: var(--muted); font-size: 16px; }
 .tag { font-size: 10px; color: var(--ink); padding: 4px 6px; }

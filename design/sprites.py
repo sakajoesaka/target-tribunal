@@ -102,7 +102,7 @@ def _rgba(hex_: str) -> bytes:
 
 
 def render(rows: list[str], palette: dict[str, str], scale: int = 1) -> bytes:
-    """16x16 PNG, optionally upscaled with nearest-neighbour (crisp in PDFs, which smooth small images)."""
+    """16x16 PNG, optionally upscaled with nearest-neighbour."""
     pal = {"k": OUTLINE, **palette}
     raw = b""
     for row in rows:
@@ -119,9 +119,7 @@ def render(rows: list[str], palette: dict[str, str], scale: int = 1) -> bytes:
 
 if __name__ == "__main__":
     out = Path(__file__).parent / "sprites"
-    large = out / "large"
-    large.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for who, (rows, palette) in SPRITES.items():
         (out / f"{who}.png").write_bytes(render(rows, palette))
-        (large / f"{who}.png").write_bytes(render(rows, palette, scale=16))  # 256x256 for the PDF report
-        print(f"wrote {who}.png (16px) and large/{who}.png (256px)")
+        print(f"wrote {out / who}.png")
