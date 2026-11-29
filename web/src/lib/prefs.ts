@@ -47,3 +47,37 @@ export function subscribeSpeed(fn: () => void): () => void {
     listeners.delete(fn);
   };
 }
+
+
+/* ---------------------------------------------- evidence locker open state */
+
+const LOCKER_KEY = "tribunal:locker";
+let lockerOpen: boolean | null = null;
+const lockerListeners = new Set<() => void>();
+
+export function getLockerOpen(): boolean {
+  if (lockerOpen === null) {
+    lockerOpen = true;
+    try {
+      lockerOpen = localStorage.getItem(LOCKER_KEY) !== "0";
+    } catch {}
+  }
+  return lockerOpen;
+}
+
+export const getServerLockerOpen = () => true;
+
+export function setLocker(open: boolean) {
+  lockerOpen = open;
+  try {
+    localStorage.setItem(LOCKER_KEY, open ? "1" : "0");
+  } catch {}
+  lockerListeners.forEach((fn) => fn());
+}
+
+export function subscribeLocker(fn: () => void): () => void {
+  lockerListeners.add(fn);
+  return () => {
+    lockerListeners.delete(fn);
+  };
+}

@@ -354,12 +354,79 @@
         "data": {}
       },
       {
-        "id": "CHEM-NA",
+        "id": "CHEM-1",
         "category": "chemistry",
         "source": "ChEMBL",
-        "statement": "ChEMBL could not be reached during this trial (SourceError). Its evidence is MISSING from this case file; treat this as a gap, not as negative evidence.",
-        "url": null,
-        "data": {}
+        "statement": "ChEMBL target CHEMBL2929 (Proprotein convertase subtilisin/kexin type 9): 432 quantitative activity measurements; 73 show potency of 100 nM or better (pChEMBL >= 7).",
+        "url": "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2929/",
+        "data": {
+          "n_measured": 432,
+          "n_potent": 73
+        }
+      },
+      {
+        "id": "CHEM-2",
+        "category": "chemistry",
+        "source": "ChEMBL",
+        "statement": "Most potent measured compounds: CHEMBL5084416 (Ki, pChEMBL 10.94), CHEMBL5082483 (Ki, pChEMBL 10.43), CHEMBL4642977 (IC50, pChEMBL 9.82). (pChEMBL 9 = 1 nM.)",
+        "url": "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2929/",
+        "data": {
+          "best": [
+            {
+              "molecule_chembl_id": "CHEMBL5084416",
+              "molecule_pref_name": null,
+              "pchembl_value": "10.94",
+              "standard_type": "Ki",
+              "type": "Ki",
+              "value": "0.011359999999999999"
+            },
+            {
+              "molecule_chembl_id": "CHEMBL5082483",
+              "molecule_pref_name": null,
+              "pchembl_value": "10.43",
+              "standard_type": "Ki",
+              "type": "Ki",
+              "value": "0.037000000000000005"
+            },
+            {
+              "molecule_chembl_id": "CHEMBL4642977",
+              "molecule_pref_name": null,
+              "pchembl_value": "9.82",
+              "standard_type": "IC50",
+              "type": "IC50",
+              "value": "0.000152"
+            },
+            {
+              "molecule_chembl_id": "CHEMBL4780905",
+              "molecule_pref_name": null,
+              "pchembl_value": "9.82",
+              "standard_type": "EC50",
+              "type": "EC50",
+              "value": "0.15"
+            },
+            {
+              "molecule_chembl_id": "CHEMBL5081587",
+              "molecule_pref_name": null,
+              "pchembl_value": "9.80",
+              "standard_type": "Ki",
+              "type": "Ki",
+              "value": "0.16"
+            }
+          ]
+        }
+      },
+      {
+        "id": "CHEM-3",
+        "category": "chemistry",
+        "source": "ChEMBL",
+        "statement": "9 curated drug mechanisms act on PCSK9 (9 inhibitor); highest development phase reached: 4 (4 = approved).",
+        "url": "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2929/",
+        "data": {
+          "actions": {
+            "INHIBITOR": 9
+          },
+          "max_phase": 4
+        }
       },
       {
         "id": "CT-SUMMARY",
@@ -818,6 +885,47 @@
           "Potential long-term or pleiotropic effects of complete PCSK9 inhibition are not detailed in the provided genetic data."
         ]
       },
+      "chemist": {
+        "summary": "PCSK9 is an exceptionally well-validated and tractable target for hypercholesterolemia, with multiple approved drugs and clinical modalities. Chemical databases show hundreds of quantitative measurements, including high-potency small molecule binders with sub-nanomolar affinities (pChEMBL up to 10.94). Structural tractability is strongly supported by high-quality pockets and ligand structures.",
+        "findings": [
+          {
+            "statement": "PCSK9 has high small molecule tractability, featuring validated structures with ligands, high-quality binding pockets, and database ubiquitination evidence supporting PROTAC approaches.",
+            "evidence_ids": [
+              "TRACT-1"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "There is a substantial volume of chemical matter for PCSK9, with 432 quantitative activity measurements in ChEMBL, 73 of which exhibit potencies of 100 nM or better (pChEMBL >= 7).",
+            "evidence_ids": [
+              "CHEM-1"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "Ultra-potent small molecule chemical matter exists against PCSK9, with top compounds achieving nanomolar to sub-nanomolar potencies such as Ki values up to pChEMBL 10.94 and 10.43.",
+            "evidence_ids": [
+              "CHEM-2"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          },
+          {
+            "statement": "PCSK9 drug discovery has reached the highest clinical development phase of 4, with 9 curated drug mechanisms acting as inhibitors.",
+            "evidence_ids": [
+              "CHEM-3"
+            ],
+            "direction": "supports",
+            "strength": "strong"
+          }
+        ],
+        "gaps": [
+          "The specific in vivo pharmacokinetic and safety profiles of the most potent small molecule binders remain unstated.",
+          "Details regarding whether the potent small molecules function via allosteric inhibition of the protein-protein interaction with LDLR or through catalytic inhibition are not provided."
+        ]
+      },
       "clinician": {
         "summary": "Modulating PCSK9 for hypercholesterolemia has advanced significantly, with multiple drugs like inclisiran, alirocumab, and evolocumab reaching Phase 4 and FDA approval, indicating strong clinical validation and a very crowded landscape. While several trials have been terminated or withdrawn, these stops were predominantly due to commercial decisions (such as bococizumab discontinuation), altered regulatory requirements, or logistical/recruitment issues rather than primary target-mediated toxicity or lack of efficacy. Newer agents like lerodalcibep, ongericimab, and tafolecimab are currently in Phase 3 development.",
         "findings": [
@@ -868,39 +976,6 @@
           "Specific reasons for discontinuation of older pipeline candidates beyond bococizumab are not comprehensively detailed in aggregate trial metadata.",
           "Cost-effectiveness and real-world persistence data across diverse global healthcare systems are still emerging."
         ]
-      },
-      "chemist": {
-        "summary": "PCSK9 tractability is exceptionally well-supported for multiple modalities, particularly antibodies and small molecules, with established structural data and approved drugs in clinical use for hypercholesterolemia. However, specific ChEMBL database metrics are missing due to a connection error.",
-        "findings": [
-          {
-            "statement": "PCSK9 has high-quality ligand binding pockets and structural data with ligands, supporting small molecule tractability.",
-            "evidence_ids": [
-              "TRACT-1"
-            ],
-            "direction": "supports",
-            "strength": "strong"
-          },
-          {
-            "statement": "Antibody modality tractability is confirmed by the presence of approved drugs targeting PCSK9.",
-            "evidence_ids": [
-              "TRACT-1"
-            ],
-            "direction": "supports",
-            "strength": "strong"
-          },
-          {
-            "statement": "PROTAC tractability is supported by database ubiquitination data and small molecule binders.",
-            "evidence_ids": [
-              "TRACT-1"
-            ],
-            "direction": "supports",
-            "strength": "moderate"
-          }
-        ],
-        "gaps": [
-          "ChEMBL database evidence and specific chemical matter volume/potency metrics are missing due to a network connection error.",
-          "Quantitative potency distributions and specific structural coordinates of known chemical matter are not detailed in the provided case file."
-        ]
       }
     }
   },
@@ -909,83 +984,75 @@
       "agent": "bull",
       "round": 1,
       "argument": {
-        "headline": "Starting a PCSK9-focused drug discovery program is strongly justified by exceptional genetic validation, robust clinical precedent, and high target tractability.",
+        "headline": "PCSK9 is an exceptionally validated, genetically justified, and chemically tractable target with multiple approved blockbuster drugs, making it an unassailable program for our pipeline.",
         "points": [
           {
-            "claim": "Human genetic evidence strongly supports PCSK9 as a target for hypercholesterolemia, showing an Open Targets association score of 0.826 with a high genetic association score of 0.954 and clinical score of 0.97.",
+            "claim": "Human genetics strongly validate PCSK9, with an Open Targets association score of 0.826 for hypercholesterolemia, a genetic association score of 0.954, and a gnomAD loss-of-function observed/expected ratio of 0.92 indicating human tolerance to copy loss.",
             "evidence_ids": [
-              "GEN-1"
-            ]
-          },
-          {
-            "claim": "Loss-of-function constraint data from gnomAD reveals an observed/expected ratio of 0.92, indicating that humans tolerate losing a copy of PCSK9 and reassuring us regarding the safety of inhibiting it.",
-            "evidence_ids": [
+              "GEN-1",
               "GEN-3"
             ]
           },
           {
-            "claim": "Multiple PCSK9-targeting drugs including Inclisiran, Alirocumab, and Evolocumab have successfully advanced to Phase 4 clinical evaluation.",
+            "claim": "PCSK9 is highly tractable with robust small molecule structural data, featuring high-quality binding pockets, database ubiquitination evidence for PROTACs, and sub-nanomolar binders reaching pChEMBL potencies up to 10.94.",
+            "evidence_ids": [
+              "TRACT-1",
+              "CHEM-1",
+              "CHEM-2"
+            ]
+          },
+          {
+            "claim": "The target has achieved ultimate clinical validation, with multiple therapies such as inclisiran, alirocumab, and evolocumab reaching Phase 4 approval and broad clinical use.",
             "evidence_ids": [
               "DRUG-1",
               "DRUG-2",
               "DRUG-3",
-              "DRUG-4"
-            ]
-          },
-          {
-            "claim": "PCSK9 tractability is exceptionally strong across modalities, featuring validated antibody approved drugs, high-quality small molecule ligand binding pockets, and PROTAC database ubiquitination data.",
-            "evidence_ids": [
-              "TRACT-1"
+              "DRUG-4",
+              "CHEM-3"
             ]
           }
         ],
         "rebuttals": [],
         "concessions": [],
-        "aside": "The opening statement lays down the undeniable pillars of our case: unmatched genetic validation, proven clinical precedents, and exceptional structural tractability. I will use the next round to counter any claims about a crowded market or historical failures."
+        "aside": "The target is a slam dunk scientifically and commercially. I will focus on our genetic and chemical advantages while standing ready to defend against crowding objections."
       },
       "checks": [
         {
           "section": "point",
           "i": 0,
-          "claim": "Human genetic evidence strongly supports PCSK9 as a target for hypercholesterolemia, showing an Open Targets association score of 0.826 with a high genetic association score of 0.954 and clinical score of 0.97.",
+          "claim": "Human genetics strongly validate PCSK9, with an Open Targets association score of 0.826 for hypercholesterolemia, a genetic association score of 0.954, and a gnomAD loss-of-function observed/expected ratio of 0.92 indicating human tolerance to copy loss.",
           "evidence_ids": [
-            "GEN-1"
+            "GEN-1",
+            "GEN-3"
           ],
           "verdict": "supported",
-          "reason": "The exhibits directly provide the Open Targets association score of 0.826 along with the specified genetic and clinical scores."
+          "reason": "The exhibits directly state the Open Targets association score, genetic association score, and gnomAD loss-of-function observed/expected ratio."
         },
         {
           "section": "point",
           "i": 1,
-          "claim": "Loss-of-function constraint data from gnomAD reveals an observed/expected ratio of 0.92, indicating that humans tolerate losing a copy of PCSK9 and reassuring us regarding the safety of inhibiting it.",
+          "claim": "PCSK9 is highly tractable with robust small molecule structural data, featuring high-quality binding pockets, database ubiquitination evidence for PROTACs, and sub-nanomolar binders reaching pChEMBL potencies up to 10.94.",
           "evidence_ids": [
-            "GEN-3"
+            "TRACT-1",
+            "CHEM-1",
+            "CHEM-2"
           ],
           "verdict": "supported",
-          "reason": "The exhibits explicitly state the observed/expected ratio of 0.92 and that human tolerance for losing a copy is reassuring for inhibition."
+          "reason": "The exhibits confirm the small molecule tractability features, database ubiquitination evidence, and specific pChEMBL potency values reaching up to 10.94."
         },
         {
           "section": "point",
           "i": 2,
-          "claim": "Multiple PCSK9-targeting drugs including Inclisiran, Alirocumab, and Evolocumab have successfully advanced to Phase 4 clinical evaluation.",
+          "claim": "The target has achieved ultimate clinical validation, with multiple therapies such as inclisiran, alirocumab, and evolocumab reaching Phase 4 approval and broad clinical use.",
           "evidence_ids": [
             "DRUG-1",
             "DRUG-2",
             "DRUG-3",
-            "DRUG-4"
+            "DRUG-4",
+            "CHEM-3"
           ],
           "verdict": "supported",
-          "reason": "The exhibits confirm that Inclisiran, Alirocumab, and Evolocumab all have a furthest clinical stage of Phase 4."
-        },
-        {
-          "section": "point",
-          "i": 3,
-          "claim": "PCSK9 tractability is exceptionally strong across modalities, featuring validated antibody approved drugs, high-quality small molecule ligand binding pockets, and PROTAC database ubiquitination data.",
-          "evidence_ids": [
-            "TRACT-1"
-          ],
-          "verdict": "supported",
-          "reason": "The exhibits list the exact true tractability flags for small molecules, antibodies, and PROTACs matching the claim."
+          "reason": "The exhibits confirm that inclisiran, alirocumab, and evolocumab have reached Phase 4 clinical development."
         }
       ]
     },
@@ -993,27 +1060,16 @@
       "agent": "bear",
       "round": 1,
       "argument": {
-        "headline": "Starting a new PCSK9 drug discovery program is a commercial and strategic dead end given the hyper-saturated market and prior pipeline carnage.",
+        "headline": "Entering the PCSK9 space today is a strategic blunder into a hyper-saturated market dominated by entrenched blockbusters and validated biologics.",
         "points": [
           {
-            "claim": "The clinical landscape is massively overcrowded with 383 registered studies and 186 trials in hypercholesterolemia alone, featuring multiple approved Phase 4 blockbusters like Inclisiran, Alirocumab, and Evolocumab.",
+            "claim": "The clinical trial landscape for PCSK9 is profoundly congested, with 383 registered studies and 186 trials specifically targeting hypercholesterolemia, leaving no commercial space for a new entrant to differentiate. [CT-SUMMARY]",
             "evidence_ids": [
-              "CT-SUMMARY",
-              "DRUG-1",
-              "DRUG-2",
-              "DRUG-3",
-              "DRUG-4"
+              "CT-SUMMARY"
             ]
           },
           {
-            "claim": "The historical pipeline is littered with major failures and discontinued assets like bococizumab, proving that entering this space late with a me-too approach is commercially reckless.",
-            "evidence_ids": [
-              "DRUG-5",
-              "CT-NCT02524106"
-            ]
-          },
-          {
-            "claim": "Out of 383 registered clinical studies in this space, 34 have been terminated, withdrawn, or suspended, highlighting significant execution and developmental friction.",
+            "claim": "A massive number of trials in this space have been terminated, withdrawn, or suspended, highlighting substantial operational, recruitment, and regulatory headwinds in clinical execution. [CT-SUMMARY]",
             "evidence_ids": [
               "CT-SUMMARY"
             ]
@@ -1021,93 +1077,55 @@
         ],
         "rebuttals": [
           {
-            "claim": "While the Bull highlights strong genetic scores and gnomAD loss-of-function tolerance, human genetic validation does not guarantee commercial viability or differentiation in a market dominated by multiple approved antibody and siRNA blockbusters.",
+            "claim": "While the Bull highlights high association scores and approved therapies, the sheer maturity of the field means that Phase 4 blockbusters like inclisiran, alirocumab, and evolocumab already occupy the entire clinical paradigm, rendering a new program commercially redundant. [GEN-1], [DRUG-1], [DRUG-2], [DRUG-3], [DRUG-4]",
             "evidence_ids": [
               "GEN-1",
-              "GEN-3",
-              "DRUG-1",
-              "DRUG-2"
-            ]
-          },
-          {
-            "claim": "The fact that antibodies and oligonucleotides are already approved and entrenched at Phase 4 means any new program faces an insurmountable barrier to entry rather than an attractive opportunity.",
-            "evidence_ids": [
               "DRUG-1",
               "DRUG-2",
               "DRUG-3",
-              "DRUG-4",
-              "TRACT-1"
+              "DRUG-4"
             ]
           }
         ],
         "concessions": [
-          "I concede that PCSK9 has strong human genetic validation and an Open Targets association score of 0.826 for hypercholesterolemia.",
-          "I concede that multiple modalities including antibodies and small molecule binding pockets are technically tractable."
+          "I concede that PCSK9 has strong human genetic validation, excellent chemical tractability with sub-nanomolar binders, and multiple approved Phase 4 drugs like evolocumab and inclisiran."
         ],
-        "aside": "The Bull leaned heavily on genetics and tractability, which are easy to concede because my real angle is commercial saturation and the graveyard of abandoned trials. I need to press hard on the 34 terminated trials and the sheer impossibility of outcompeting Phase 4 drugs like Repatha and Praluent."
+        "aside": "The Bull is leaning entirely on the undeniable clinical success of the targets, but they are ignoring commercial saturation and market entry barriers. I must push hard on the crowded field and the 383 trials already run."
       },
       "checks": [
         {
           "section": "point",
           "i": 0,
-          "claim": "The clinical landscape is massively overcrowded with 383 registered studies and 186 trials in hypercholesterolemia alone, featuring multiple approved Phase 4 blockbusters like Inclisiran, Alirocumab, and Evolocumab.",
+          "claim": "The clinical trial landscape for PCSK9 is profoundly congested, with 383 registered studies and 186 trials specifically targeting hypercholesterolemia, leaving no commercial space for a new entrant to differentiate. [CT-SUMMARY]",
           "evidence_ids": [
-            "CT-SUMMARY",
+            "CT-SUMMARY"
+          ],
+          "verdict": "overstated",
+          "reason": "The exhibits report 383 registered studies and 186 in hypercholesterolemia, but do not state that this leaves no commercial space for a new entrant to differentiate."
+        },
+        {
+          "section": "point",
+          "i": 1,
+          "claim": "A massive number of trials in this space have been terminated, withdrawn, or suspended, highlighting substantial operational, recruitment, and regulatory headwinds in clinical execution. [CT-SUMMARY]",
+          "evidence_ids": [
+            "CT-SUMMARY"
+          ],
+          "verdict": "overstated",
+          "reason": "The exhibits note 34 terminated, withdrawn, or suspended trials, but do not state that this highlights substantial operational, recruitment, and regulatory headwinds."
+        },
+        {
+          "section": "rebuttal",
+          "i": 0,
+          "claim": "While the Bull highlights high association scores and approved therapies, the sheer maturity of the field means that Phase 4 blockbusters like inclisiran, alirocumab, and evolocumab already occupy the entire clinical paradigm, rendering a new program commercially redundant. [GEN-1], [DRUG-1], [DRUG-2], [DRUG-3], [DRUG-4]",
+          "evidence_ids": [
+            "GEN-1",
             "DRUG-1",
             "DRUG-2",
             "DRUG-3",
             "DRUG-4"
           ],
-          "verdict": "supported",
-          "reason": "The exhibits confirm the study counts and the Phase 4 status of the listed drugs for hypercholesterolemia."
-        },
-        {
-          "section": "point",
-          "i": 1,
-          "claim": "The historical pipeline is littered with major failures and discontinued assets like bococizumab, proving that entering this space late with a me-too approach is commercially reckless.",
-          "evidence_ids": [
-            "DRUG-5",
-            "CT-NCT02524106"
-          ],
           "verdict": "overstated",
-          "reason": "While the exhibits confirm the failure of bococizumab, they do not provide evidence to support the subjective conclusion that entering the market is commercially reckless."
-        },
-        {
-          "section": "point",
-          "i": 2,
-          "claim": "Out of 383 registered clinical studies in this space, 34 have been terminated, withdrawn, or suspended, highlighting significant execution and developmental friction.",
-          "evidence_ids": [
-            "CT-SUMMARY"
-          ],
-          "verdict": "supported",
-          "reason": "The exhibit explicitly states the total number of studies and the number of terminated, withdrawn, or suspended studies."
-        },
-        {
-          "section": "rebuttal",
-          "i": 0,
-          "claim": "While the Bull highlights strong genetic scores and gnomAD loss-of-function tolerance, human genetic validation does not guarantee commercial viability or differentiation in a market dominated by multiple approved antibody and siRNA blockbusters.",
-          "evidence_ids": [
-            "GEN-1",
-            "GEN-3",
-            "DRUG-1",
-            "DRUG-2"
-          ],
-          "verdict": "overstated",
-          "reason": "The exhibits provide the genetic data and market status, but they do not contain information regarding the commercial viability or the impact of market dominance on new programs."
-        },
-        {
-          "section": "rebuttal",
-          "i": 1,
-          "claim": "The fact that antibodies and oligonucleotides are already approved and entrenched at Phase 4 means any new program faces an insurmountable barrier to entry rather than an attractive opportunity.",
-          "evidence_ids": [
-            "DRUG-1",
-            "DRUG-2",
-            "DRUG-3",
-            "DRUG-4",
-            "TRACT-1"
-          ],
-          "verdict": "overstated",
-          "reason": "The exhibits confirm the existence of approved drugs and tractability, but they do not provide evidence to support the conclusion that the barrier to entry is insurmountable."
+          "reason": "The exhibits confirm high association scores and Phase 4 status for the listed drugs, but do not state that they occupy the entire clinical paradigm and render a new program commercially redundant."
         }
       ]
     },
@@ -1115,104 +1133,98 @@
       "agent": "bull",
       "round": 2,
       "argument": {
-        "headline": "Entering the PCSK9 space is backed by unmatched target tractability across multiple modalities, including promising small molecule and PROTAC approaches that can differentiate from existing biologics.",
+        "headline": "A new PCSK9 program offers a prime opportunity to leverage validated biology and superior small-molecule or PROTAC tractability to capture market share from incumbent biologics.",
         "points": [
           {
-            "claim": "PCSK9 tractability is exceptionally strong across modalities, featuring not only approved antibodies and oligonucleotides but also high-quality small molecule ligand binding pockets and PROTAC database ubiquitination data.",
+            "claim": "PCSK9 features exceptional chemical tractability with 432 quantitative activity measurements in ChEMBL and sub-nanomolar binders reaching pChEMBL potencies up to 10.94, enabling oral small molecule or PROTAC formats that can differentiate against injected antibodies and siRNA. [CHEM-1] [CHEM-2] [TRACT-1]",
             "evidence_ids": [
+              "CHEM-1",
+              "CHEM-2",
               "TRACT-1"
             ]
           },
           {
-            "claim": "DepMap CRISPR screens show that PCSK9 is not flagged as a core essential gene, indicating general cellular tolerance to its perturbation.",
+            "claim": "Human genetic data robustly supports the target with an overall Open Targets association score of 0.826 and a genetic association score of 0.954, while gnomAD loss-of-function constraint shows an observed/expected ratio of 0.92, confirming safety and target tolerance. [GEN-1] [GEN-3]",
             "evidence_ids": [
-              "BIO-2"
-            ]
-          },
-          {
-            "claim": "There are no curated target safety liabilities currently recorded for PCSK9 in Open Targets.",
-            "evidence_ids": [
-              "SAFE-1"
+              "GEN-1",
+              "GEN-3"
             ]
           }
         ],
         "rebuttals": [
           {
-            "claim": "While the Bear points to a large volume of clinical trials and approved Phase 4 agents, the existence of multiple successful drugs validates the target's biological importance rather than foreclosing innovation, especially for novel modalities like small molecules or targeted protein degradation.",
-            "evidence_ids": [
-              "CT-SUMMARY",
-              "DRUG-1",
-              "DRUG-2",
-              "TRACT-1"
-            ]
-          },
-          {
-            "claim": "The termination of historical assets like bococizumab was driven by strategic corporate decisions by the sponsor rather than insurmountable target-mediated toxicity.",
+            "claim": "While the Bear points out market crowding, historical discontinuations such as bococizumab were driven by corporate sponsorship decisions to halt production rather than insurmountable target-mediated toxicity or lack of efficacy. [DRUG-5] [CT-NCT02524106]",
             "evidence_ids": [
               "DRUG-5",
               "CT-NCT02524106"
             ]
+          },
+          {
+            "claim": "Of the 383 registered clinical studies across the target, trial halts were predominantly administrative, logistic, or due to primary objectives being met elsewhere rather than direct target failure. [CT-SUMMARY] [CT-NCT03379558] [CT-NCT02941016] [CT-NCT04303377] [CT-NCT03004001] [CT-NCT03694197]",
+            "evidence_ids": [
+              "CT-SUMMARY",
+              "CT-NCT03379558",
+              "CT-NCT02941016",
+              "CT-NCT04303377",
+              "CT-NCT03004001",
+              "CT-NCT03694197"
+            ]
           }
         ],
         "concessions": [
-          "I concede that the clinical and commercial landscape for PCSK9 is mature and crowded with approved Phase 4 biologics and oligonucleotides."
+          "I concede that the clinical landscape is crowded with 383 registered studies and multiple approved Phase 4 biologics and oligonucleotides like alirocumab, evolocumab, and inclisiran."
         ],
-        "aside": "The Bear relied on broad market saturation arguments last time and got penalized for overstating conclusions not in the exhibits. I will stick strictly to the structural tractability and unexploited small molecule/PROTAC angles backed by TRACT-1."
+        "aside": "The Bear relied on overstatements that the Clerk correctly penalized. Sticking strictly to our sub-nanomolar binders and the distinction between injectables and novel oral/PROTAC modalities will seal our victory."
       },
       "checks": [
         {
           "section": "point",
           "i": 0,
-          "claim": "PCSK9 tractability is exceptionally strong across modalities, featuring not only approved antibodies and oligonucleotides but also high-quality small molecule ligand binding pockets and PROTAC database ubiquitination data.",
+          "claim": "PCSK9 features exceptional chemical tractability with 432 quantitative activity measurements in ChEMBL and sub-nanomolar binders reaching pChEMBL potencies up to 10.94, enabling oral small molecule or PROTAC formats that can differentiate against injected antibodies and siRNA. [CHEM-1] [CHEM-2] [TRACT-1]",
           "evidence_ids": [
+            "CHEM-1",
+            "CHEM-2",
             "TRACT-1"
           ],
-          "verdict": "supported",
-          "reason": "The exhibits explicitly confirm all listed tractability flags across small molecules, antibodies, PROTACs, and other modalities."
+          "verdict": "overstated",
+          "reason": "The exhibits show chemical tractability and measurements, but do not state that this enables oral small molecule or PROTAC formats that can differentiate against injected antibodies and siRNA."
         },
         {
           "section": "point",
           "i": 1,
-          "claim": "DepMap CRISPR screens show that PCSK9 is not flagged as a core essential gene, indicating general cellular tolerance to its perturbation.",
+          "claim": "Human genetic data robustly supports the target with an overall Open Targets association score of 0.826 and a genetic association score of 0.954, while gnomAD loss-of-function constraint shows an observed/expected ratio of 0.92, confirming safety and target tolerance. [GEN-1] [GEN-3]",
           "evidence_ids": [
-            "BIO-2"
+            "GEN-1",
+            "GEN-3"
           ],
           "verdict": "supported",
-          "reason": "The exhibit directly states that PCSK9 is not flagged as a core essential gene in DepMap CRISPR screens."
-        },
-        {
-          "section": "point",
-          "i": 2,
-          "claim": "There are no curated target safety liabilities currently recorded for PCSK9 in Open Targets.",
-          "evidence_ids": [
-            "SAFE-1"
-          ],
-          "verdict": "supported",
-          "reason": "The exhibit explicitly confirms the absence of curated target safety liabilities for PCSK9 in Open Targets."
+          "reason": "The cited exhibits directly provide the Open Targets association score, the genetic association score, and the gnomAD loss-of-function observed/expected ratio."
         },
         {
           "section": "rebuttal",
           "i": 0,
-          "claim": "While the Bear points to a large volume of clinical trials and approved Phase 4 agents, the existence of multiple successful drugs validates the target's biological importance rather than foreclosing innovation, especially for novel modalities like small molecules or targeted protein degradation.",
-          "evidence_ids": [
-            "CT-SUMMARY",
-            "DRUG-1",
-            "DRUG-2",
-            "TRACT-1"
-          ],
-          "verdict": "overstated",
-          "reason": "While the exhibits show extensive clinical trials and approved Phase 4 agents, they do not state that this validates the target's biological importance or forecloses innovation."
-        },
-        {
-          "section": "rebuttal",
-          "i": 1,
-          "claim": "The termination of historical assets like bococizumab was driven by strategic corporate decisions by the sponsor rather than insurmountable target-mediated toxicity.",
+          "claim": "While the Bear points out market crowding, historical discontinuations such as bococizumab were driven by corporate sponsorship decisions to halt production rather than insurmountable target-mediated toxicity or lack of efficacy. [DRUG-5] [CT-NCT02524106]",
           "evidence_ids": [
             "DRUG-5",
             "CT-NCT02524106"
           ],
           "verdict": "supported",
-          "reason": "The exhibits show that bococizumab was stopped because the industry would not move forward with production rather than due to toxicity."
+          "reason": "The exhibits confirm that bococizumab is a phase 3 antibody and that its trial termination was due to the industry halting production rather than target toxicity or lack of efficacy."
+        },
+        {
+          "section": "rebuttal",
+          "i": 1,
+          "claim": "Of the 383 registered clinical studies across the target, trial halts were predominantly administrative, logistic, or due to primary objectives being met elsewhere rather than direct target failure. [CT-SUMMARY] [CT-NCT03379558] [CT-NCT02941016] [CT-NCT04303377] [CT-NCT03004001] [CT-NCT03694197]",
+          "evidence_ids": [
+            "CT-SUMMARY",
+            "CT-NCT03379558",
+            "CT-NCT02941016",
+            "CT-NCT04303377",
+            "CT-NCT03004001",
+            "CT-NCT03694197"
+          ],
+          "verdict": "supported",
+          "reason": "The exhibits document 383 studies with 34 halts/withdrawals, and the provided specific trial examples attribute their stops to regulatory changes, logistics, COVID-19, recruitment difficulties, or objectives being met elsewhere."
         }
       ]
     },
@@ -1220,146 +1232,116 @@
       "agent": "bear",
       "round": 2,
       "argument": {
-        "headline": "A crowded market of approved biologics and oligonucleotides leaves no viable commercial space for a new PCSK9 drug discovery program.",
+        "headline": "Entering a crowded PCSK9 market with unproven small molecules ignores the reality that incumbent biologics and oligonucleotides are already firmly entrenched across 383 clinical studies.",
         "points": [
           {
-            "claim": "There are 383 registered clinical studies and 186 trials specifically in hypercholesterolemia, demonstrating an overcrowded clinical landscape.",
+            "claim": "Out of 383 registered clinical studies found for PCSK9 interventions, 34 trials were terminated, withdrawn, or suspended, and numerous Phase 3 agents like bococizumab were completely discontinued, demonstrating high clinical attrition.",
             "evidence_ids": [
-              "CT-SUMMARY"
-            ]
-          },
-          {
-            "claim": "Multiple drugs such as inclisiran, alirocumab, and evolocumab have already reached Phase 4.",
-            "evidence_ids": [
-              "DRUG-1",
-              "DRUG-2",
-              "DRUG-3",
-              "DRUG-4"
+              "CT-SUMMARY",
+              "DRUG-5",
+              "CT-NCT02524106"
             ]
           }
         ],
         "rebuttals": [
           {
-            "claim": "While the Bull argues that small molecules or PROTAC approaches can differentiate from existing biologics, the clinical pipeline already features diverse modalities including oligonucleotides, antibodies, and proteins like lerodalcibep, ongericimab, and tafolecimab in late-stage development.",
+            "claim": "While the Bull argues that small molecules or PROTACs can capture market share from incumbent biologics, the clinical pipeline already includes multiple advanced Phase 3 and Phase 4 alternatives like lerodalcibep, ongericimab, tafolecimab, inclisiran, alirocumab, and evolocumab.",
             "evidence_ids": [
               "DRUG-1",
               "DRUG-2",
+              "DRUG-3",
+              "DRUG-4",
               "DRUG-6",
               "DRUG-7",
               "DRUG-8"
             ]
-          },
-          {
-            "claim": "The absence of curated safety liabilities in Open Targets is merely an absence of evidence rather than evidence of safety.",
-            "evidence_ids": [
-              "SAFE-1"
-            ]
           }
         ],
         "concessions": [
-          "I concede that DepMap CRISPR screens show PCSK9 is not a core essential gene."
+          "I concede that PCSK9 has strong genetic association scores and established chemical matter in ChEMBL."
         ],
-        "aside": "The Bull is leaning heavily on technical tractability and early screening data, but they completely ignore the sheer weight of late-stage assets already occupying every conceivable clinical niche."
+        "aside": "The bull keeps leaning on chemical tractability and genetic scores, but completely ignores the brutal commercial reality of trying to launch a new molecule into a space with dozens of active trials and entrenched Phase 4 blockbusters."
       },
       "checks": [
         {
           "section": "point",
           "i": 0,
-          "claim": "There are 383 registered clinical studies and 186 trials specifically in hypercholesterolemia, demonstrating an overcrowded clinical landscape.",
+          "claim": "Out of 383 registered clinical studies found for PCSK9 interventions, 34 trials were terminated, withdrawn, or suspended, and numerous Phase 3 agents like bococizumab were completely discontinued, demonstrating high clinical attrition.",
           "evidence_ids": [
-            "CT-SUMMARY"
+            "CT-SUMMARY",
+            "DRUG-5",
+            "CT-NCT02524106"
           ],
           "verdict": "supported",
-          "reason": "The exhibit explicitly confirms 383 registered studies and 186 specifically in hypercholesterolemia."
-        },
-        {
-          "section": "point",
-          "i": 1,
-          "claim": "Multiple drugs such as inclisiran, alirocumab, and evolocumab have already reached Phase 4.",
-          "evidence_ids": [
-            "DRUG-1",
-            "DRUG-2",
-            "DRUG-3",
-            "DRUG-4"
-          ],
-          "verdict": "supported",
-          "reason": "The exhibits confirm that inclisiran, alirocumab, and evolocumab have all reached Phase 4."
+          "reason": "The cited exhibits directly confirm 383 registered studies, 34 terminated, withdrawn, or suspended trials, and the discontinuation of Phase 3 agent bococizumab."
         },
         {
           "section": "rebuttal",
           "i": 0,
-          "claim": "While the Bull argues that small molecules or PROTAC approaches can differentiate from existing biologics, the clinical pipeline already features diverse modalities including oligonucleotides, antibodies, and proteins like lerodalcibep, ongericimab, and tafolecimab in late-stage development.",
+          "claim": "While the Bull argues that small molecules or PROTACs can capture market share from incumbent biologics, the clinical pipeline already includes multiple advanced Phase 3 and Phase 4 alternatives like lerodalcibep, ongericimab, tafolecimab, inclisiran, alirocumab, and evolocumab.",
           "evidence_ids": [
             "DRUG-1",
             "DRUG-2",
+            "DRUG-3",
+            "DRUG-4",
             "DRUG-6",
             "DRUG-7",
             "DRUG-8"
           ],
           "verdict": "supported",
-          "reason": "The exhibits show diverse modalities including oligonucleotides, antibodies, and proteins like lerodalcibep, ongericimab, and tafolecimab in Phase 3 or 4 development."
-        },
-        {
-          "section": "rebuttal",
-          "i": 1,
-          "claim": "The absence of curated safety liabilities in Open Targets is merely an absence of evidence rather than evidence of safety.",
-          "evidence_ids": [
-            "SAFE-1"
-          ],
-          "verdict": "supported",
-          "reason": "The exhibit explicitly states that there are no curated target safety liabilities recorded, representing an absence of evidence rather than evidence of safety."
+          "reason": "The cited exhibits confirm that lerodalcibep, ongericimab, and tafolecimab are in Phase 3 while inclisiran, alirocumab, and evolocumab reach Phase 4."
         }
       ]
     }
   ],
   "verdict": {
-    "decision": "kill",
+    "decision": "pursue",
     "scorecard": {
       "genetic_evidence": 5,
       "biology_and_mechanism": 5,
       "tractability": 5,
       "safety": 4,
       "clinical_precedent": 5,
-      "differentiation": 1
+      "differentiation": 3
     },
-    "confidence": 0.95,
-    "rationale": "The target PCSK9 is exceptionally well-validated by human genetics, has robust clinical precedent with multiple approved Phase 4 blockbusters, and demonstrates high tractability across antibodies, oligonucleotides, and small molecules. However, both sides concede that the clinical landscape is heavily saturated, with hundreds of ongoing trials and entrenched market leaders spanning multiple modalities. Entering this space with a new program offers virtually no room for meaningful clinical or commercial differentiation. The Bear successfully demonstrated that the field is too crowded for a de novo program to succeed commercially, despite minor overstatements penalized by the clerk. Therefore, starting a new drug discovery program against PCSK9 is an inefficient use of R&D capital.",
+    "confidence": 0.9,
+    "rationale": "PCSK9 is an exceptionally validated target for hypercholesterolemia, backed by robust human genetics (association score 0.826) and favorable loss-of-function constraint data from gnomAD indicating human tolerance to gene copy loss. The target possesses abundant chemical matter, including sub-nanomolar small molecule binders and structural binding pockets that support novel modalities like oral small molecules or PROTACs. While the clinical landscape features multiple Phase 4 approved biologics and oligonucleotides such as evolocumab, alirocumab, and inclisiran, a credible differentiation angle remains through alternative delivery routes (such as oral administration) rather than injectable antibodies or siRNA. The Bear's arguments overstate commercial redundancy, and several cited claims were flagged by the clerk as overstated. Therefore, the strong causal rationale, excellent tractability, and clear potential for a differentiated modality justify starting a new program.",
     "decisive_points": [
       {
-        "claim": "The Open Targets association score between PCSK9 and Hypercholesterolemia is 0.826 with a high genetic association score of 0.954.",
+        "claim": "Open Targets association score between PCSK9 and Hypercholesterolemia is 0.826 with strong genetic association.",
         "evidence_ids": [
           "GEN-1"
         ]
       },
       {
-        "claim": "Multiple PCSK9-targeting drugs including Inclisiran, Alirocumab, and Evolocumab have successfully advanced to Phase 4 clinical evaluation.",
+        "claim": "Human loss of a single PCSK9 gene copy is well tolerated according to gnomAD loss-of-function constraint data.",
         "evidence_ids": [
-          "DRUG-1",
-          "DRUG-2",
-          "DRUG-3",
-          "DRUG-4"
+          "GEN-3"
         ]
       },
       {
-        "claim": "The clinical landscape is extremely crowded, featuring 383 registered studies across multiple interventions, with 186 studies directly targeting hypercholesterolemia.",
+        "claim": "PCSK9 features high tractability with multiple approved Phase 4 drugs and sub-nanomolar small molecule binders.",
         "evidence_ids": [
-          "CT-SUMMARY"
+          "CHEM-1",
+          "CHEM-2",
+          "CHEM-3",
+          "TRACT-1"
         ]
       }
     ],
-    "strongest_bull_point": "PCSK9 is exceptionally well-validated by human genetics and gnomAD loss-of-function data, ensuring target-mediated efficacy and safety.",
-    "strongest_bear_point": "The market and clinical pipeline are completely saturated with approved Phase 4 biologics and oligonucleotides, leaving no viable commercial space for a new entrant.",
-    "aside": "Let us not chase ghosts in a graveyard of blockbusters; find a target where we can actually win.",
+    "strongest_bull_point": "PCSK9 is strongly validated by human genetics, has multiple approved Phase 4 drugs, and features high-potency small-molecule and PROTAC chemical matter.",
+    "strongest_bear_point": "The clinical landscape is extremely crowded with numerous registered studies and established blockbusters, posing commercial hurdles for a new entrant.",
+    "aside": "Let's not let a crowded market scare us away from exceptional biology and the opportunity to deliver a much-needed oral option.",
     "what_would_change_my_mind": [
-      "Definitive clinical evidence showing that a novel modality (such as an oral small molecule or PROTAC) achieves superior patient compliance, significantly lower cost of goods, and non-inferior LDL-C lowering compared to established Phase 4 mAbs and siRNAs.",
-      "Emergence of a distinct patient subpopulation refractory or contraindicated to all existing approved PCSK9 therapies."
+      "Demonstration of insurmountable clinical toxicity or severe off-target safety signals with small-molecule PCSK9 inhibitors.",
+      "Emergence of definitive clinical data showing that oral small-molecule PCSK9 modulators cannot achieve sufficient in vivo target engagement or LDL-C lowering compared to existing biologics."
     ]
   },
   "warnings": [],
   "llm": {
     "provider": "gemini",
     "model": "gemini-3.5-flash-lite",
-    "calls": 10,
-    "cache_hits": 3
+    "calls": 9,
+    "cache_hits": 4
   }
 }

@@ -8,6 +8,9 @@ export interface CastMember {
   color: string;
   /** Spotlight: left edge (px, stage coordinates) and cone height. */
   spot: { left: number; h: number };
+  /** Which way the thought bubble opens. Characters high on the stage open
+   *  downward, or the bubble is clipped by the top of the scene. */
+  bubble: "above" | "below";
 }
 
 /** Playback rate for the dialogue blip, so each character sounds different. */
@@ -23,15 +26,15 @@ export const VOICE: Record<Who, number> = {
 };
 
 export const CAST: Record<Who, CastMember> = {
-  judge: { name: "Judge Owl", role: "Presiding", color: "var(--judge)", spot: { left: 362, h: 160 } },
-  clerk: { name: "The Clerk", role: "Checks the evidence", color: "var(--clerk)", spot: { left: 506, h: 200 } },
-  bull: { name: "The Bull", role: "For", color: "var(--bull)", spot: { left: 50, h: 320 } },
-  bear: { name: "The Bear", role: "Against", color: "var(--bear)", spot: { left: 674, h: 320 } },
+  judge: { name: "Judge Owl", role: "Presiding", color: "var(--judge)", spot: { left: 362, h: 160 }, bubble: "below" },
+  clerk: { name: "The Clerk", role: "Checks the evidence", color: "var(--clerk)", spot: { left: 506, h: 200 }, bubble: "below" },
+  bull: { name: "The Bull", role: "For", color: "var(--bull)", bubble: "above", spot: { left: 50, h: 320 } },
+  bear: { name: "The Bear", role: "Against", color: "var(--bear)", bubble: "above", spot: { left: 674, h: 320 } },
   // witness stand: left 292, four 90px seats → seat centres 337, 427, 517, 607
-  biologist: { name: "Biologist", role: "Witness", color: "var(--witness)", spot: { left: 227, h: 360 } },
-  geneticist: { name: "Geneticist", role: "Witness", color: "var(--witness)", spot: { left: 317, h: 360 } },
-  chemist: { name: "Chemist", role: "Witness", color: "var(--witness)", spot: { left: 407, h: 360 } },
-  clinician: { name: "Clinician", role: "Witness", color: "var(--witness)", spot: { left: 497, h: 360 } },
+  biologist: { name: "Biologist", role: "Witness", color: "var(--witness)", bubble: "above", spot: { left: 227, h: 360 } },
+  geneticist: { name: "Geneticist", role: "Witness", color: "var(--witness)", bubble: "above", spot: { left: 317, h: 360 } },
+  chemist: { name: "Chemist", role: "Witness", color: "var(--witness)", bubble: "above", spot: { left: 407, h: 360 } },
+  clinician: { name: "Clinician", role: "Witness", color: "var(--witness)", bubble: "above", spot: { left: 497, h: 360 } },
 };
 
 export const CATEGORY_COLOR: Record<Category, string> = {

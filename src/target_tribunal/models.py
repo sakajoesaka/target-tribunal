@@ -111,8 +111,21 @@ class Scorecard(BaseModel):
     biology_and_mechanism: int = Field(description="1-5: how well the mechanism explains disease benefit.")
     tractability: int = Field(description="1-5: can we make a drug that hits it (any modality)?")
     safety: int = Field(description="1-5: 5 = few/no expected on-target safety concerns.")
-    clinical_precedent: int = Field(description="1-5: has modulating it worked in humans? 1 = repeated failures.")
-    differentiation: int = Field(description="1-5: room for a NEW program (5 = unmet need, 1 = crowded with approved drugs).")
+    clinical_precedent: int = Field(
+        description="1-5 for what human testing has shown about this mechanism. "
+        "5 = approved drug or positive phase 3; 4 = positive early clinical data; "
+        "3 = NOT YET TESTED in humans — absence of data is not failure, score it here; "
+        "2 = mixed or inconclusive clinical results; "
+        "1 = repeated well-powered clinical failures OF THIS MECHANISM (not trials stopped for "
+        "business, recruitment or unrelated reasons)."
+    )
+    differentiation: int = Field(
+        description="1-5 for how much room a new programme has. "
+        "5 = no approved drug and clear unmet need; 4 = drugs exist but major unmet need remains; "
+        "3 = approved drugs exist AND a credible angle remains (new modality, route, population, "
+        "better safety or durability); 2 = crowded and the angle is weak; "
+        "1 = saturated with approved drugs and no credible angle you can name."
+    )
 
 
 class Verdict(BaseModel):

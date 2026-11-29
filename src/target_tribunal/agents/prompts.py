@@ -143,12 +143,24 @@ How to weigh things:
 - Points backed by cited evidence count far more than uncited claims. Human genetic evidence is the
   strongest predictor of clinical success; literature co-mentions are weak.
 - Rate each scorecard dimension 1-5 independently BEFORE deciding.
+- UNTESTED IS NOT FAILED. A target nobody has taken into humans has no clinical precedent, which is a gap, not a
+  mark against it. Score clinical_precedent 3 for untested and say what would resolve it. Reserve 1 for a mechanism
+  that has actually failed well-powered trials. Trials stopped for business, recruitment or funding reasons are not
+  evidence that the mechanism failed.
+- A CROWDED FIELD IS NOT AUTOMATICALLY FATAL. Approved drugs prove the mechanism works in patients. Before scoring
+  differentiation low, look for a credible angle in the evidence: an unserved population, a modality nobody has
+  landed (oral where only injectables exist, one-shot where chronic dosing is the norm), better safety, or better
+  durability. Score 1 only if you can state why no such angle exists.
 - Decisions:
-    pursue = strong causal rationale, tractable, no disqualifying safety risk, AND room for a new program.
-    watch  = scientifically interesting but a key uncertainty must be resolved first (say which).
-    kill   = weak/non-causal link, disqualifying safety risk, repeated clinical failure, or no room to differentiate.
-- A target can be scientifically validated yet still be "watch" or "kill" for a NEW program if the field is
-  saturated with approved drugs and no differentiation angle (new modality, new population) is evident.
+    pursue = the causal rationale is strong, it is tractable, nothing in safety disqualifies it, and you can name a
+             credible angle for a new programme. Remaining uncertainty is fine if it is the ordinary kind.
+    watch  = one specific, nameable uncertainty blocks the decision. Say exactly what would settle it.
+    kill   = a disqualifying safety risk, a mechanism that has repeatedly failed well-powered trials, no causal link
+             worth the name, or a saturated field where you can state why no angle is left.
+- Only safety and repeated clinical failure can sink a case on their own. Every other weakness is traded off against
+  the rest of the scorecard. Two low scores out of six do not make a kill if the core rationale holds.
+- There is no expected answer. Do not reach for `kill` because it sounds rigorous, and do not reach for `pursue`
+  because the science is interesting. Judge this case on its own evidence.
 - Confidence reflects how sure you are given the evidence available, not how good the target is.
 - `what_would_change_my_mind` must be concrete: a specific experiment, dataset or trial readout.
 

@@ -3,7 +3,10 @@
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { meterAt, thoughtsAt, waitingOn, type Beat } from "@/lib/beats";
 import { play } from "@/lib/audio";
-import { getServerSpeed, getSpeed, setSpeed, SPEEDS, subscribeSpeed } from "@/lib/prefs";
+import {
+  getLockerOpen, getServerLockerOpen, getServerSpeed, getSpeed, setLocker, setSpeed, SPEEDS,
+  subscribeLocker, subscribeSpeed,
+} from "@/lib/prefs";
 import { CAST, CATEGORY_COLOR, VOICE, type Who } from "@/lib/cast";
 import type { TrialState } from "@/lib/types";
 import { Sprite } from "./Sprite";
@@ -53,6 +56,7 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
   const [focus, setFocus] = useState<string | null>(null);
   const [autoplay, setAutoplay] = useState(false);
   const speed = useSyncExternalStore(subscribeSpeed, getSpeed, getServerSpeed);
+  const lockerOpen = useSyncExternalStore(subscribeLocker, getLockerOpen, getServerLockerOpen);
   const reduced = useRef(false);
   const skipped = useRef(false); // set when the reader skips ahead, so the blips stop too
   const [thinking, setThinking] = useState<Who | null>(null);
@@ -228,7 +232,14 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
           </div>
         </div>
 
-        <Locker trial={trial} hot={hot} />
+        {lockerOpen ? (
+          <Locker trial={trial} hot={hot} onClose={() => setLocker(false)} />
+        ) : (
+          <button type="button" className="locker-tab" onClick={() => setLocker(true)}
+            aria-label={`Open the evidence locker, ${trial.evidence.length} exhibits`}>
+            <span className="pixel">Evidence {trial.evidence.length} ❮</span>
+          </button>
+        )}
       </div>
       {trial.error && (
         <div className="error-box" role="alert" style={{ position: "absolute", left: 24, right: 360, bottom: 16 }}>
@@ -269,9 +280,12 @@ function Actor({
         <Sprite who={who} px={px} mouth talking={talking && active} />
       </button>
       {open && thought && (
-        <div className="thought-bubble" role="status">
+        <div className={`thought-bubble ${CAST[who].bubble}`} role="status">
           <span className="pixel" style={{ fontSize: 8, color: CAST[who].color }}>{CAST[who].name} is thinking</span>
-          <span style={{ fontSize: 19, lineHeight: "19px" }}>{thought}</span>
+          <span style={{ fontSize: 19, lineHeight: "19px" }}>
+            {/* kept short enough to fit the box, which cannot grow without clipping */}
+            {thought.length > 158 ? `${thought.slice(0, 156).trimEnd()}…` : thought}
+          </span>
         </div>
       )}
     </div>
@@ -350,7 +364,7 @@ const Scene = memo(function Scene({ speaker, beat, talking, thoughts, thinking, 
 });
 
 /** Evidence locker: cited exhibits float to the top. */
-const Locker = memo(function Locker({ trial, hot }: { trial: TrialState; hot: Set<string> }) {
+const Locker = memo(function Locker({ trial, hot, onClose }: { trial: TrialState; hot: Set<string>; onClose: () => void }) {
   const hotKey = [...hot].sort().join(",");
   const list = useMemo(
     () => [...trial.evidence].sort((a, b) => Number(hot.has(b.id)) - Number(hot.has(a.id))),
@@ -360,7 +374,10 @@ const Locker = memo(function Locker({ trial, hot }: { trial: TrialState; hot: Se
   return (
     <aside className="locker" aria-label="Evidence locker">
       <div style={{ padding: "16px 16px 12px", borderBottom: "4px solid var(--panel-2)", display: "flex", flexDirection: "column", gap: 6 }}>
-        <span className="pixel" style={{ fontSize: 12, color: "var(--judge)" }}>Evidence locker</span>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <span className="pixel" style={{ fontSize: 12, color: "var(--judge)" }}>Evidence locker</span>
+          <button type="button" className="locker-close pixel" onClick={onClose} aria-label="Close the evidence locker">❯</button>
+        </div>
         <span className="muted" style={{ fontSize: 20 }}>Cited exhibits rise to the top</span>
       </div>
       <div className="locker-list pixel-scroll">
