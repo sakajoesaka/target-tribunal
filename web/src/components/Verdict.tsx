@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { play } from "@/lib/audio";
 import type { Scorecard, TrialState } from "@/lib/types";
+import { PixelGavel } from "./PixelGavel";
 import { Sprite } from "./Sprite";
 import { Starfield } from "./Starfield";
 import { Hud } from "./Stage";
@@ -26,12 +27,18 @@ function firstSentences(text: string, n: number) {
   return (text.match(/[^.!?]+[.!?]+/g) ?? [text]).slice(0, n).join("").trim();
 }
 
-/** A pixel gavel that strikes once when the verdict lands. */
+/** The gavel strikes the bench once as the verdict lands. */
 function Gavel() {
   return (
-    <div className="gavel" aria-hidden="true" style={{ position: "absolute", left: 198, top: 118, width: 72, height: 52, animationDelay: "0.15s" }}>
-      <div style={{ position: "absolute", left: 0, top: 26, width: 56, height: 10, background: "#a8683a", border: "3px solid var(--outline)", transform: "rotate(-24deg)" }} />
-      <div style={{ position: "absolute", left: 34, top: 0, width: 34, height: 26, background: "#7a4826", border: "3px solid var(--outline)" }} />
+    <div
+      className="gavel"
+      aria-hidden="true"
+      // On the bench at the left, where nothing else sits: behind the owl it
+      // was covered by the verdict stamp, with only a handle tip showing.
+      // Pivot on the handle's end: the sprite is 24x24 at 3px, so that is 69,69.
+      style={{ position: "absolute", left: 16, top: 168, transformOrigin: "69px 69px", animationDelay: "0.15s" }}
+    >
+      <PixelGavel px={3} />
     </div>
   );
 }
@@ -89,7 +96,8 @@ export function Verdict(
               <span className="pixel" style={{ fontSize: 40, lineHeight: "44px", color: d.color }}>{d.label}</span>
               <span className="pixel" style={{ fontSize: 8 }}>for a new program</span>
             </div>
-            <div style={{ position: "absolute", left: 24, right: 24, bottom: 20, display: "flex", flexDirection: "column", gap: 8 }}>
+            {/* inset from the left to clear the gavel */}
+            <div style={{ position: "absolute", left: 104, right: 24, bottom: 20, display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span className="pixel" style={{ fontSize: 10 }}>Confidence</span>
                 <span className="pixel" style={{ fontSize: 10, color: "var(--judge)" }}>{conf}%</span>

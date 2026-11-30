@@ -1,12 +1,13 @@
 import type { StampKind } from "@/lib/beats";
+import { Bitmap } from "./Bitmap";
 
 /**
  * The ruling marks, drawn as 8x8 bitmaps.
  *
  * These were font glyphs (✓ ? ✗ !) inside the stamp's label. At stamp size a
  * glyph is an anti-aliased curve sitting in the middle of a pixel-art scene,
- * and it cannot be made bigger without looking like text. Drawn on an 8x8 grid
- * with `crispEdges`, the mark scales to any size and stays blocky.
+ * and it cannot be made bigger without looking like text. Drawn on an 8x8
+ * grid, the mark scales to any size and stays blocky.
  *
  * One string per row; `#` is a filled pixel. Edit the pictures, not the code.
  */
@@ -61,27 +62,28 @@ const GLYPH: Record<StampKind, string[]> = {
     "..####..",
     "..####..",
   ],
-  // ground given: an arrow pointing down
+  // Ground given: a flag of surrender. This was a downward arrow, which read
+  // as "down" — a loss — rather than as conceding a point.
   concession: [
-    "...##...",
-    "...##...",
-    "...##...",
-    "...##...",
-    "######..",
-    ".####...",
-    "..##....",
-    "........",
-  ],
-  // the gavel: head top-right, handle running down to the left
-  gavel: [
-    "..######",
-    "..######",
-    "..######",
-    "....##..",
-    "...##...",
-    "..##....",
     ".##.....",
-    "##......",
+    ".#######",
+    ".#######",
+    ".#######",
+    ".#######",
+    ".##.....",
+    ".##.....",
+    ".##.....",
+  ],
+  // A gavel: the same square-turned-45-degrees head as the full-size one.
+  gavel: [
+    "...##...",
+    "..####..",
+    ".######.",
+    "########",
+    ".#####..",
+    "..#####.",
+    "...##.##",
+    "......##",
   ],
 };
 
@@ -90,21 +92,5 @@ const GLYPH: Record<StampKind, string[]> = {
  * sits in. `size` is the rendered pixel width; the grid stays 8x8.
  */
 export function PixelMark({ kind, size = 28 }: { kind: StampKind; size?: number }) {
-  const rows = GLYPH[kind];
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 8 8"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      style={{ display: "block", flex: "none" }}
-    >
-      {rows.flatMap((row, y) =>
-        [...row].map((cell, x) =>
-          cell === "#" ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null,
-        ),
-      )}
-    </svg>
-  );
+  return <Bitmap rows={GLYPH[kind]} palette={{ "#": "currentColor" }} px={size / 8} />;
 }

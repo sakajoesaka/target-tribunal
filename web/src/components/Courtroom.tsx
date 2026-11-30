@@ -332,16 +332,16 @@ const Scene = memo(function Scene({ speaker, beat, talking, thoughts, thinking, 
         <SkyWindow left={64} seed={11} moon />
         <SkyWindow left={800} seed={23} />
         <div className="plaque pixel" aria-label={`Stage of the trial: ${plaqueText(beat.phase)}`}>{plaqueText(beat.phase)}</div>
-        <div className="spot" aria-hidden="true" style={{ height: spot.h, transform: `translateX(${spot.left}px)` }} />
-
         {/* The raised dais the bench stands on. Without it the bench hung in
             mid-air: the floor line is at 288 and the bench ended at 248, so
-            there was nothing underneath it. Both sit low enough to read as
-            seated at the bench rather than hovering over it. The judge and clerk are drawn
-            smaller than the advocates because they are further back. */}
+            there was nothing underneath it. Drawn BEFORE the spotlight, so the
+            light falls across the step instead of the step covering it. */}
         <div className="dais" aria-hidden="true" />
-        {actor("judge", 6, 424, 138)}
-        {actor("clerk", 4, 580, 166)}
+        <div className="spot" aria-hidden="true" style={{ height: spot.h, transform: `translateX(${spot.left}px)` }} />
+
+        {/* Smaller and higher up the stage than the advocates: further back. */}
+        {actor("judge", 6, 424, 124)}
+        {actor("clerk", 4, 580, 152)}
         <div className="wood" style={{ left: 296, top: 196, width: 352, height: 92 }}>
           <span className="pixel" style={{ fontSize: 9, background: "var(--wood-lo)", padding: "7px 10px" }}>The Hon. Judge Owl</span>
           <span className="pixel" style={{ fontSize: 8, color: "var(--clerk)" }}>Clerk</span>

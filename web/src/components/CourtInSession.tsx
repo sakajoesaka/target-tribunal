@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { play } from "@/lib/audio";
+import { PixelBlock, PixelGavel } from "./PixelGavel";
 
 /** How long the whole sweep lasts; must match the curtain keyframes in globals.css. */
 const MS = 1500;
@@ -39,10 +40,10 @@ export function CourtInSession({ onDone }: { onDone: () => void }) {
       <div className="curtain-half curtain-right" aria-hidden="true" />
       <div className="curtain-sign" aria-hidden="true">
         <div className="curtain-strike">
-          <span className="curtain-block" />
+          <PixelBlock px={5} style={{ position: "absolute", left: 55, top: 101 }} />
+          {/* rotated about the handle's end, where a hand would hold it */}
           <div className="curtain-gavel">
-            <span className="curtain-gavel-handle" />
-            <span className="curtain-gavel-head" />
+            <PixelGavel px={5} />
           </div>
         </div>
         <span className="pixel curtain-words">Court in session</span>

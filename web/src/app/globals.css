@@ -134,8 +134,10 @@ a { color: var(--judge); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .fade-in { animation: fade-in 0.3s ease-out both; }
 .cell-in { transform-origin: 0 50%; animation: cell-in 0.22s ease-out both; }
-@keyframes gavel { 0% { transform: rotate(-38deg); } 55% { transform: rotate(10deg); } 72% { transform: rotate(-6deg); } 100% { transform: rotate(0deg); } }
-.gavel { transform-origin: 90% 90%; animation: gavel 0.5s cubic-bezier(0.3, 1, 0.4, 1) both; }
+/* Raised, then down onto the bench. Clockwise LIFTS this gavel: its head
+   sits up and left of the pivot at the handle's end. */
+@keyframes gavel { 0% { transform: rotate(42deg); } 55% { transform: rotate(-9deg); } 72% { transform: rotate(5deg); } 100% { transform: rotate(0deg); } }
+.gavel { animation: gavel 0.5s cubic-bezier(0.3, 1, 0.4, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .bob, .blink, .pulse, .idle, .busy, .cheer, .star-layer, .twinkle, .shooting-star, .cloud, .moon,
   .rise, .cell-in, .gavel, .fade-in { animation: none; opacity: 1; transform: none; }
@@ -303,8 +305,10 @@ a { color: var(--judge); }
    half-ellipse — drawn at full height it read as an archway over the bench
    rather than a step under it. */
 .dais {
-  position: absolute; left: 162px; top: 236px; width: 620px; height: 72px;
-  background: #4a2a14; border: 6px solid var(--wood-hi); border-bottom: none;
+  position: absolute; left: 162px; top: 236px; width: 620px; height: 76px;
+  /* the same boards and the same rim as the floor: it is one room, and two
+     browns read as two different objects */
+  background: #3a2414; border: 8px solid var(--wood-hi); border-bottom: none;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 }
 .spot {
@@ -313,6 +317,8 @@ a { color: var(--judge); }
 }
 .wood { position: absolute; background: var(--wood); border: 4px solid var(--wood-lo); border-top: 12px solid var(--wood-hi); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 .stamp {
+  /* above the witness rail (z 1), below a thought bubble (z 6) */
+  z-index: 5;
   position: absolute; left: 50%; top: 250px; padding: 10px 18px; background: var(--ink); border: 4px solid currentColor;
   box-shadow: 4px 4px 0 #000; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 440px;
   animation: stamp-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1) both; will-change: transform, opacity;
@@ -401,8 +407,8 @@ a { color: var(--judge); }
 .curtain-half {
   position: absolute; top: 0; bottom: 0; width: 52%;
   background:
-    repeating-linear-gradient(90deg, transparent 0 56px, rgba(0, 0, 0, 0.45) 56px 62px),
-    #4a2a14;
+    repeating-linear-gradient(90deg, transparent 0 56px, rgba(0, 0, 0, 0.5) 56px 62px),
+    #2b180d;
   border-top: 8px solid var(--wood-lo); border-bottom: 8px solid var(--wood-lo);
 }
 .curtain-left { left: 0; box-shadow: inset -10px 0 0 var(--wood-hi), 8px 0 24px rgba(0, 0, 0, 0.6); animation: curtain-l 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -428,21 +434,18 @@ a { color: var(--judge); }
   border: 6px solid var(--wood-hi); padding: 14px 24px; box-shadow: 6px 6px 0 #000;
 }
 .curtain-rule { display: none; }
-/* the gavel and the block it lands on */
-.curtain-strike { position: relative; width: 240px; height: 104px; }
-.curtain-block { position: absolute; left: 104px; top: 66px; width: 86px; height: 20px; background: var(--wood-hi); border: 4px solid var(--outline); }
-.curtain-gavel {
-  position: absolute; left: 10px; top: 0; width: 150px; height: 96px;
-  transform-origin: 8px 70px; animation: strike 1.5s linear both;
-}
-.curtain-gavel-handle { position: absolute; left: 0; top: 52px; width: 104px; height: 16px; background: var(--wood-hi); border: 4px solid var(--outline); transform: rotate(-24deg); transform-origin: 0 50%; }
-.curtain-gavel-head { position: absolute; left: 82px; top: 0; width: 58px; height: 44px; background: var(--wood); border: 4px solid var(--outline); }
+/* The gavel and the block it lands on, both pixel sprites (PixelGavel).
+   The sprite is 24x24 at 5px, so the handle's end — where a hand would hold
+   it — is at 115,115. Turning clockwise LIFTS the head, because the head sits
+   up and to the left of that pivot. */
+.curtain-strike { position: relative; width: 320px; height: 150px; }
+.curtain-gavel { position: absolute; left: 60px; top: 0; transform-origin: 115px 115px; animation: strike 1.5s linear both; }
 /* raised while the doors close, strikes as they meet (~29%), bounces, rests */
 @keyframes strike {
-  0%, 18% { transform: rotate(-46deg); }
-  29% { transform: rotate(14deg); }
-  35% { transform: rotate(-8deg); }
-  42%, 100% { transform: rotate(4deg); }
+  0%, 18% { transform: rotate(40deg); }
+  29% { transform: rotate(-10deg); }
+  35% { transform: rotate(6deg); }
+  42%, 100% { transform: rotate(0deg); }
 }
 
 /* ---------- neglect docket ---------- */
