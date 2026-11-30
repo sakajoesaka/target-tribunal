@@ -3,6 +3,7 @@
     tribunal judge PCSK9 --disease hypercholesterolemia
     tribunal judge PCSK9 --provider mock          # offline, no API key needed
     tribunal evidence CETP                         # just show the evidence ledger (no LLM)
+    tribunal screen "Parkinson disease"            # rank targets by neglect (no LLM)
     tribunal models                                # list Gemini models your key can use
 """
 
@@ -29,6 +30,11 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("target")
     e.add_argument("--disease", "-d")
 
+    s_ = sub.add_parser("screen", help="Rank a disease's targets by how neglected they are (no LLM calls)")
+    s_.add_argument("disease", help='Disease name, e.g. "Parkinson disease"')
+    s_.add_argument("--top", "-n", type=int, default=50, help="How many associated targets to screen. Default 50")
+    s_.add_argument("--no-collapse", action="store_true", help="Keep every member of a gene family")
+
     sub.add_parser("models", help="List Gemini models available to your API key")
 
     args = p.parse_args(argv)
@@ -48,6 +54,16 @@ def main(argv: list[str] | None = None) -> None:
         print(f"\nCASE: {case.title}\n")
         for ev in evidence:
             print(ev.as_prompt_line(), "\n")
+
+    elif args.cmd == "screen":
+        from .screen import render, screen
+
+        _, name, rows, warn = screen(args.disease, settings, top=args.top,
+                                     collapse=not args.no_collapse)
+        if warn:
+            print(f"\n! {warn}")
+        if rows:
+            print(render(name, rows))
 
     elif args.cmd == "judge":
         from .llm import get_llm

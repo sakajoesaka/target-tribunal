@@ -50,6 +50,36 @@ query($id: String!, $n: Int!) {
   }
 }"""
 
+# Screening query for the "neglected targets" mode: one disease, its top N
+# associated targets, and for each the three things the screen needs — how
+# strong the evidence is, how much attention the target has had, and whether
+# anything about it is obviously hard.
+#
+# `literatureOcurrences.count` is Open Targets' own curated count, resolved to
+# an Ensembl ID by their entity-recognition pipeline. That matters: plain text
+# search is unusable here, because real gene symbols include SET, REST, MAX,
+# CAT and IMPACT. Europe PMC returns 1.86M papers for "SET"; this returns
+# 7,420, while still agreeing within ~10% on distinctive symbols like LRRK2.
+DISEASE_TARGETS = """
+query($id: String!, $n: Int!) {
+  disease(efoId: $id) {
+    id name
+    associatedTargets(page: {index: 0, size: $n}) {
+      count
+      rows {
+        score
+        target {
+          id approvedSymbol approvedName isEssential
+          tractability { label modality value }
+          literatureOcurrences { count earliestPubYear }
+          drugAndClinicalCandidates { count rows { maxClinicalStage } }
+          safetyLiabilities { event }
+        }
+      }
+    }
+  }
+}"""
+
 MODALITY = {"SM": "small molecule", "AB": "antibody", "PR": "PROTAC", "OC": "other modality"}
 STAGE_ORDER = ["APPROVAL", "APPROVED", "PHASE_4", "PHASE_3", "PHASE_2", "PHASE_1", "EARLY_PHASE_1", "PRECLINICAL"]
 
@@ -87,6 +117,19 @@ class OpenTargets:
         d = hits[0]
         assoc = self._gql(ASSOCIATION, id=target["id"], disease=d["id"])["target"]["associatedDiseases"]["rows"]
         return d["name"], (assoc[0] if assoc else None)
+
+
+    def resolve_disease(self, name: str) -> tuple[str, str]:
+        """Disease name -> (ontology ID, canonical name). Prefers an exact name match."""
+        hits = self._gql(SEARCH, q=name, entity="disease")["search"]["hits"]
+        if not hits:
+            raise SystemExit(f"Open Targets has no disease matching {name!r}")
+        exact = next((h for h in hits if h["name"].lower() == name.lower()), hits[0])
+        return exact["id"], exact["name"]
+
+    def disease_targets(self, efo_id: str, n: int = 50) -> dict[str, Any]:
+        """The disease's top N associated targets, with attention and difficulty fields."""
+        return self._gql(DISEASE_TARGETS, id=efo_id, n=n)["disease"]
 
 
 def uniprot_accession(target: dict[str, Any]) -> str | None:

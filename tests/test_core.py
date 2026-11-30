@@ -91,3 +91,80 @@ def test_clerk_skips_uncited_claims():
     llm = MockLLM(model="mock")
     assert check_turn(cf, turn, llm) == []
     assert llm.calls_made == 0
+
+
+# ---------------------------------------------------------------- neglect screen
+
+def _raw(symbol, score, lit, drugs=0, essential=False, liabilities=0, handles=("High-Quality Pocket",)):
+    return {
+        "score": score,
+        "target": {
+            "id": f"ENSG-{symbol}", "approvedSymbol": symbol, "approvedName": f"{symbol} protein",
+            "isEssential": essential,
+            "tractability": [{"label": h, "modality": "SM", "value": True} for h in handles],
+            "literatureOcurrences": {"count": lit, "earliestPubYear": 1990},
+            "drugAndClinicalCandidates": {"count": drugs, "rows": []},
+            "safetyLiabilities": [{"event": f"e{i}"} for i in range(liabilities)],
+        },
+    }
+
+
+def test_attention_is_log_scaled_between_the_anchors():
+    from target_tribunal.screen import LIT_CEILING, LIT_FLOOR, _attention
+
+    assert _attention(0) == 0.0
+    assert _attention(LIT_FLOOR) == 0.0
+    assert _attention(LIT_CEILING) == 1.0
+    assert _attention(10 * LIT_CEILING) == 1.0          # clamped, not extrapolated
+    mid = _attention(int((LIT_FLOOR * LIT_CEILING) ** 0.5))
+    assert 0.45 < mid < 0.55                            # geometric midpoint sits mid-scale
+    # a 50x difference in attention must separate two equally-evidenced targets
+    assert _attention(966) < _attention(50_486) - 0.3
+
+
+def test_row_classifies_pursued_hard_and_overlooked():
+    from target_tribunal.screen import _row
+
+    assert _row(_raw("DRUGGED", 0.8, 500, drugs=3)).verdict == "pursued"
+    assert _row(_raw("ESSENTIAL", 0.8, 500, essential=True)).verdict == "hard"
+    assert _row(_raw("NOHANDLE", 0.8, 500, handles=())).verdict == "hard"
+    assert _row(_raw("RISKY", 0.8, 500, liabilities=4)).verdict == "hard"
+    clean = _row(_raw("CLEAN", 0.8, 500))
+    assert clean.verdict == "overlooked" and clean.reasons == []
+    # being pursued outranks every difficulty reason, and the reason is still recorded
+    both = _row(_raw("BOTH", 0.8, 500, drugs=2, essential=True))
+    assert both.verdict == "pursued" and both.reasons
+
+
+def test_neglect_ranks_strong_evidence_with_little_attention_first():
+    from target_tribunal.screen import _row
+
+    ignored = _row(_raw("IGNORED", 0.82, 966))
+    crowded = _row(_raw("CROWDED", 0.87, 50_486))
+    assert ignored.neglect > crowded.neglect     # despite the lower association score
+    assert _row(_raw("SATURATED", 0.9, 200_000)).neglect == 0.0
+
+
+def test_family_key_separates_superfamilies_but_groups_subunits():
+    from target_tribunal.screen import _family_key
+
+    assert _family_key("NDUFS5") == _family_key("NDUFA8") == "NDUF"
+    assert _family_key("GRIN2A") == _family_key("GRIN3B") == "GRIN"
+    # cutting at the first digit would make both of these "SLC"
+    assert _family_key("SLC30A8") != _family_key("SLC2A1")
+    assert _family_key("VPS13C") != _family_key("VPS35")
+    assert _family_key("P53") == ""              # too short to be a family
+
+
+def test_collapse_keeps_the_most_neglected_family_member_only():
+    from target_tribunal.screen import _row, collapse_families
+
+    rows = [_row(_raw(s, 0.6, lit)) for s, lit in
+            [("NDUFS5", 411), ("NDUFA8", 516), ("NDUFB7", 446), ("ATP13A2", 1931)]]
+    out = collapse_families(rows)
+
+    assert [r.symbol for r in out] == ["NDUFS5", "ATP13A2"]
+    head = out[0]
+    assert head.family == "NDUF" and sorted(head.family_others) == ["NDUFA8", "NDUFB7"]
+    # a target with no family of its own is never folded away
+    assert out[1].family_others == []
