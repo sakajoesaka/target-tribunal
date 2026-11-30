@@ -80,7 +80,6 @@ export function Hud({ phase, title, right }: { phase: string; title: ReactNode; 
   return (
     <header className="hud">
       <div className="hud-left">
-        <span className="pixel" style={{ fontSize: 12, color: "var(--judge)" }}>Target Tribunal</span>
         <span className="pixel" style={{ fontSize: 10, color: "var(--witness)" }}>{phase}</span>
       </div>
       <div className="pixel" style={{ fontSize: 12 }}>{title}</div>

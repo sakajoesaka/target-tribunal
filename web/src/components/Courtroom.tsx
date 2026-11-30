@@ -71,10 +71,16 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
   }, []);
 
   // Typewriter: reveal the current line with requestAnimationFrame.
+  //
+  // Keyed on the line's identity and contents, NOT on the beat object. While a
+  // trial is streaming, every event (each log line included) rebuilds the beat
+  // array, so `beat` is a fresh object many times a second. Depending on it
+  // restarted the line from zero — and replayed its blips — over and over.
+  const line = beat ? { key: beat.key, text: beat.text, who: beat.who } : null;
   useEffect(() => {
-    if (!beat) return;
+    if (!line) return;
     if (reduced.current) {
-      setTyped(beat.text.length);
+      setTyped(line.text.length);
       return;
     }
     setTyped(0);
@@ -83,26 +89,27 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
     let shown = 0;
     let lastBlip = 0;
     const cps = SPEEDS[speed].cps;
-    const rate = VOICE[beat.who] ?? 1;
+    const rate = VOICE[line.who] ?? 1;
     const start = performance.now();
     const tick = (now: number) => {
       if (skipped.current) return; // reader jumped to the end: no more text, no more sound
-      const n = Math.min(beat.text.length, Math.floor(((now - start) / 1000) * cps));
+      const n = Math.min(line.text.length, Math.floor(((now - start) / 1000) * cps));
       // Never move backwards: a skip (typed = full length) must not be undone by the next frame.
       setTyped((prev) => (n > prev ? n : prev));
       if (n > shown) {
-        const ch = beat.text[n - 1];
+        const ch = line.text[n - 1];
         if (now - lastBlip >= BLIP_MS && ch && ch.trim()) {
           lastBlip = now;
           play("blip", { rate: rate * (0.97 + Math.random() * 0.06), gain: 0.5 });
         }
         shown = n;
       }
-      if (n < beat.text.length) raf = requestAnimationFrame(tick);
+      if (n < line.text.length) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [beat, speed]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- identity, not the object
+  }, [line?.key, line?.text, line?.who, speed]);
 
   const next = () => {
     if (typing) {
