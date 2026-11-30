@@ -20,6 +20,9 @@ import { Verdict } from "./Verdict";
 type Screen = "intake" | "lobby" | "help" | "docket" | "discovery" | "trial" | "verdict";
 type Health = { live: boolean; accessCodeRequired: boolean; model?: string };
 
+/** Screens that are part of a case, and so share the courtroom music. */
+const CASE_SCREENS: Screen[] = ["discovery", "trial", "verdict"];
+
 export function Game() {
   const [screen, setScreen] = useState<Screen>("intake");
   const [mode, setMode] = useState<ModeId>("target");
@@ -47,11 +50,13 @@ export function Game() {
 
   const beats = useMemo(() => (trial ? buildBeats(trial) : []), [trial]);
 
-  // The courtroom bed covers the trial and the ruling; everything on the way
-  // in keeps the title theme. Nothing can actually sound until the first
-  // click, so this only records the wish until then (see lib/audio).
+  // The courtroom bed covers the case itself — discovery, the trial and the
+  // ruling — so the music does not change again once a case is under way.
+  // The title theme holds the front door, reception, help and the docket.
+  // Nothing can actually sound until the first click, so this only records
+  // the wish until then (see lib/audio).
   useEffect(() => {
-    setMusic(screen === "trial" || screen === "verdict" ? "court" : "theme");
+    setMusic(CASE_SCREENS.includes(screen) ? "court" : "theme");
   }, [screen]);
 
   const showRun = useCallback((r: Run, at: Screen) => {
