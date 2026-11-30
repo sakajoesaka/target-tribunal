@@ -36,7 +36,10 @@ function Gavel() {
   );
 }
 
-export function Verdict({ trial, onReplay, onNew }: { trial: TrialState; onReplay: () => void; onNew: () => void }) {
+export function Verdict(
+  { trial, onReplay, onNew, newLabel = "New case" }:
+  { trial: TrialState; onReplay: () => void; onNew: () => void; newLabel?: string },
+) {
   const [pdfState, setPdfState] = useState<"idle" | "busy" | "error">("idle");
   // the gavel lands with the stamp
   useEffect(() => {
@@ -111,7 +114,7 @@ export function Verdict({ trial, onReplay, onNew }: { trial: TrialState; onRepla
 
           <div style={{ display: "flex", gap: 12, marginTop: "auto" }}>
             <button type="button" className="btn btn-ghost" style={{ fontSize: 10 }} onClick={onReplay}>◀ Replay</button>
-            <button type="button" className="btn btn-ghost" style={{ fontSize: 10 }} onClick={onNew}>New case</button>
+            <button type="button" className="btn btn-ghost" style={{ fontSize: 10 }} onClick={onNew}>{newLabel}</button>
             <button type="button" className="btn btn-primary" style={{ fontSize: 10, flex: 1 }} onClick={download} disabled={pdfState === "busy"} aria-live="polite">
               {pdfState === "busy" ? "Preparing…" : pdfState === "error" ? "Retry PDF" : "▼ PDF report"}
             </button>

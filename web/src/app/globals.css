@@ -302,3 +302,35 @@ a { color: var(--judge); }
 .pill { width: 48px; height: 48px; font-size: 14px; border: 4px solid var(--line); background: var(--ink); color: var(--text); cursor: pointer; }
 .pill[aria-checked="true"] { background: var(--bull); color: var(--ink); border-color: var(--outline); }
 .error-box { border: 4px solid var(--struck); background: #2a1420; padding: 10px 14px; font-size: 22px; }
+
+/* ---------- neglect docket ---------- */
+.pile { display: flex; flex-direction: column; min-height: 0; box-shadow: 6px 6px 0 #000; }
+.pile-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-bottom: 4px solid var(--line); background: var(--panel-2);
+}
+.pile-blurb { margin: 0; padding: 10px 14px; font-size: 18px; line-height: 21px; border-bottom: 4px solid var(--line); }
+.pile-list { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.target-card { border: 4px solid var(--panel-2); background: var(--ink); }
+.target-card.open { border-color: var(--judge); }
+.target-head {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px 5px; background: none; border: none; cursor: pointer; color: var(--text); text-align: left;
+}
+.target-head:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; }
+.target-rank { font-size: 9px; min-width: 18px; }
+.target-sym { font-size: 11px; color: var(--judge); min-width: 86px; }
+.target-score { font-size: 10px; min-width: 34px; text-align: right; }
+.neglect-bar {
+  flex: 1; height: 12px; background: var(--panel); border: 2px solid var(--outline); position: relative; overflow: hidden;
+}
+.neglect-fill {
+  position: absolute; inset: 0; background: var(--judge); transform-origin: 0 50%;
+  transition: transform 300ms var(--ease);
+}
+.target-meta { padding: 0 10px 9px 38px; font-size: 17px; line-height: 20px; }
+.target-body {
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+  padding: 10px 12px 12px; border-top: 4px solid var(--panel-2); background: var(--panel);
+}

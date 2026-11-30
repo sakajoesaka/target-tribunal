@@ -7,7 +7,7 @@ import { Starfield } from "./Starfield";
 const MODES = [
   { id: "target", title: "Target on trial", desc: "A gene + a disease. Should we start a program?", ready: true },
   { id: "repurpose", title: "Repurpose a drug", desc: "An approved drug. What else could it treat?", ready: false },
-  { id: "neglected", title: "Neglected targets", desc: "A disease area. Strong genetics, few programs.", ready: false },
+  { id: "neglected", title: "Neglected targets", desc: "A disease area. Strong genetics, few programs.", ready: true },
   { id: "postmortem", title: "Trial post-mortem", desc: "A failed trial. Why did it fail?", ready: false },
 ];
 
@@ -17,9 +17,11 @@ interface Props {
   busy: boolean;
   onStart: (req: TrialRequest) => void;
   onDemo: () => void;
+  onDocket: (disease: string) => void;
 }
 
-export function Intake({ health, error, busy, onStart, onDemo }: Props) {
+export function Intake({ health, error, busy, onStart, onDemo, onDocket }: Props) {
+  const [mode, setMode] = useState("target");
   const [target, setTarget] = useState("CETP");
   const [disease, setDisease] = useState("coronary artery disease");
   const [rounds, setRounds] = useState(2);
@@ -28,8 +30,13 @@ export function Intake({ health, error, busy, onStart, onDemo }: Props) {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "neglected") {
+      onDocket(disease.trim() || "Parkinson disease");
+      return;
+    }
     onStart({ target: target.trim(), disease: disease.trim() || undefined, rounds, accessCode: code || undefined });
   };
+  const neglected = mode === "neglected";
 
   return (
     <div style={{ height: 800, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative" }}>
@@ -47,7 +54,8 @@ export function Intake({ health, error, busy, onStart, onDemo }: Props) {
 
         <div role="radiogroup" aria-label="Case type" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12 }}>
           {MODES.map((m) => (
-            <button key={m.id} type="button" role="radio" aria-checked={m.id === "target"} disabled={!m.ready} className="mode">
+            <button key={m.id} type="button" role="radio" aria-checked={m.id === mode} disabled={!m.ready}
+              className="mode" onClick={() => setMode(m.id)}>
               <span className="pixel" style={{ fontSize: 10, lineHeight: "14px", color: m.ready ? "var(--judge)" : "var(--text)" }}>{m.title}</span>
               <span className="muted" style={{ fontSize: 20, lineHeight: "20px" }}>{m.desc}</span>
               {!m.ready && (
@@ -59,16 +67,23 @@ export function Intake({ health, error, busy, onStart, onDemo }: Props) {
           ))}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: health?.accessCodeRequired ? "1fr 1fr 220px" : "1fr 1fr", gap: 16 }}>
-          <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: neglected
+            ? (health?.accessCodeRequired ? "1fr 220px" : "1fr")
+            : (health?.accessCodeRequired ? "1fr 1fr 220px" : "1fr 1fr"), gap: 16 }}>
+          <label style={{ display: neglected ? "none" : "flex", flexDirection: "column", gap: 8 }}>
             <span className="pixel" style={{ fontSize: 10, color: "var(--bull)" }}>Target gene</span>
             <input className="field" value={target} onChange={(e) => setTarget(e.target.value)} required maxLength={30} pattern="[A-Za-z0-9\-]+" spellCheck={false} />
             <span className="muted" style={{ fontSize: 20 }}>Gene symbol, e.g. PCSK9, CETP, BACE1</span>
           </label>
           <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <span className="pixel" style={{ fontSize: 10, color: "var(--bear)" }}>Disease</span>
-            <input className="field" value={disease} onChange={(e) => setDisease(e.target.value)} maxLength={120} />
-            <span className="muted" style={{ fontSize: 20 }}>Blank = the target&apos;s top disease</span>
+            <input className="field" value={disease} onChange={(e) => setDisease(e.target.value)} maxLength={120}
+              required={neglected} />
+            <span className="muted" style={{ fontSize: 20 }}>
+              {neglected
+                ? "Needs human genetics, e.g. Parkinson disease, type 2 diabetes mellitus"
+                : "Blank = the target's top disease"}
+            </span>
           </label>
           {health?.accessCodeRequired && (
             <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -82,12 +97,12 @@ export function Intake({ health, error, busy, onStart, onDemo }: Props) {
         {error && <div className="error-box" role="alert">{error}</div>}
         {health && !live && (
           <div className="error-box" role="status" style={{ borderColor: "var(--line)", background: "var(--ink)" }}>
-            Live trials are offline right now, but the recorded PCSK9 trial works.
+            Live trials are offline right now, but the recorded PCSK9 trial and the neglect screen both work.
           </div>
         )}
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ display: neglected ? "none" : "flex", alignItems: "center", gap: 12 }}>
             <span className="pixel muted" style={{ fontSize: 10 }}>Debate rounds</span>
             <div role="radiogroup" aria-label="Debate rounds" style={{ display: "flex", gap: 8 }}>
               {[1, 2, 3].map((n) => (
@@ -96,8 +111,12 @@ export function Intake({ health, error, busy, onStart, onDemo }: Props) {
             </div>
             <span className="muted" style={{ fontSize: 22 }}>{4 + 2 * rounds + 1} AI calls, about {rounds + 1} min</span>
           </div>
-          <button type="submit" className="btn btn-primary" disabled={busy || !live} style={{ fontSize: 14, minHeight: 56 }}>
-            Begin trial <span className="blink">▶</span>
+          {neglected && (
+            <span className="muted" style={{ fontSize: 22 }}>No AI calls: the screen is database arithmetic</span>
+          )}
+          <button type="submit" className="btn btn-primary" disabled={busy || (!live && !neglected)}
+            style={{ fontSize: 14, minHeight: 56 }}>
+            {neglected ? "Open the docket" : "Begin trial"} <span className="blink">▶</span>
           </button>
         </div>
       </form>
