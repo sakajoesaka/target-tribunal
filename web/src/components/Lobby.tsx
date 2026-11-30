@@ -2,9 +2,9 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { ago, forget, serverSnapshot, snapshot, subscribe } from "@/lib/history";
-import { MODE, ROLE_SHORT, type ModeId } from "@/lib/modes";
+import { MODE, ROLE_NOTE, ROLE_SHORT, type ModeId } from "@/lib/modes";
 import type { TrialRequest } from "@/lib/stream";
-import { CAST } from "@/lib/cast";
+import { CAST, type Who } from "@/lib/cast";
 import { Sprite } from "./Sprite";
 import { Starfield } from "./Starfield";
 import { Hud } from "./Stage";
@@ -41,6 +41,8 @@ export function Lobby({ mode, health, error, onStart, onDocket, onRecording, onR
   const [disease, setDisease] = useState(neglected ? "Parkinson disease" : "coronary artery disease");
   const [rounds, setRounds] = useState(2);
   const [code, setCode] = useState("");
+  // Who in the lineup the reader is pointing at, if anyone.
+  const [shown, setShown] = useState<Who | null>(null);
 
   // From the history store, so forgetting an entry re-renders without an effect.
   // It is empty during server rendering and on the first client paint, which is
@@ -173,17 +175,27 @@ export function Lobby({ mode, health, error, onStart, onDocket, onRecording, onR
             </p>
             <div className="pile-list pixel-scroll">
               {mine.length === 0 && (
-                <p className="muted" style={{ fontSize: 19, padding: 12, lineHeight: "22px" }}>
-                  Nothing yet. Every trial you finish in this mode is saved here, in full, and can be replayed
-                  line by line.
-                </p>
+                <div className="history-empty">
+                  <div className="idle"><Sprite who="judge" px={4} decorative /></div>
+                  <p className="muted" style={{ margin: 0, fontSize: 19, lineHeight: "22px" }}>
+                    The bench is empty. Every trial you finish in this mode is saved here, in full — reopen one and
+                    it plays back line by line, offline and for nothing.
+                  </p>
+                </div>
               )}
-              {mine.map((h) => (
-                <article key={h.id} className="target-card">
+              {mine.map((h, i) => (
+                // The whole card is the control. `--dec` carries the verdict's
+                // colour into the hover rules, so the card lights up in the
+                // colour of its own ruling.
+                <article
+                  key={h.id}
+                  className="target-card history-card fade-in"
+                  style={{ "--dec": DECISION_COLOR[h.decision], animationDelay: `${i * 0.05}s` } as React.CSSProperties}
+                >
                   <button type="button" className="target-head" onClick={() => onReplay(h.id)}
                     aria-label={`Replay ${h.target} versus ${h.disease}`}>
                     <span className="pixel target-sym" style={{ color: DECISION_COLOR[h.decision] }}>{h.target}</span>
-                    <span className="pixel" style={{ fontSize: 9, marginLeft: "auto", color: "var(--ink)", background: DECISION_COLOR[h.decision], padding: "4px 6px" }}>
+                    <span className="pixel history-decision" style={{ color: "var(--ink)", background: DECISION_COLOR[h.decision] }}>
                       {h.decision}
                     </span>
                     <span className="pixel target-score">{Math.round(h.confidence * 100)}%</span>
@@ -192,11 +204,13 @@ export function Lobby({ mode, health, error, onStart, onDocket, onRecording, onR
                     {h.disease}
                     <br />
                     {ago(h.at)} · {h.rounds} round{h.rounds === 1 ? "" : "s"} · {h.exhibits} exhibits
-                    <button type="button" onClick={() => forget(h.id)}
-                      aria-label={`Forget ${h.target}`}
-                      style={{ float: "right", background: "none", border: "none", color: "var(--muted)", cursor: "pointer", fontSize: 19, padding: 0 }}>
+                    <button type="button" className="history-forget" onClick={() => forget(h.id)}
+                      aria-label={`Forget ${h.target}`}>
                       ✕
                     </button>
+                    {/* Appears on hover: the card did nothing visible until
+                        you reached it, which is what made the list feel dead. */}
+                    <span className="pixel history-go" aria-hidden="true">Replay ▶</span>
                   </div>
                 </article>
               ))}
@@ -205,19 +219,48 @@ export function Lobby({ mode, health, error, onStart, onDocket, onRecording, onR
         </div>
 
         {/* ------------------------------------------------- the lineup --- */}
-        <section className="panel" aria-label="Who is in the room" style={{ padding: "10px 16px 12px", flex: "none" }}>
-          <span className="pixel" style={{ fontSize: 10, color: "var(--witness)" }}>Who is in the room</span>
-          <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: `repeat(${m.cast.length}, minmax(0, 1fr))`, gap: 12 }}>
+        <section className="panel" aria-label="Who is in the room" style={{ padding: "8px 16px", flex: "none" }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+            <span className="pixel" style={{ fontSize: 10, color: "var(--witness)" }}>Who is in the room</span>
+            <span className="pixel muted" style={{ fontSize: 8 }}>Point at anyone</span>
+          </div>
+          <div style={{ marginTop: 6, display: "grid", gridTemplateColumns: `repeat(${m.cast.length}, minmax(0, 1fr))`, gap: 10 }}>
             {m.cast.map((who) => (
-              <div key={who} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, minWidth: 0 }}>
-                <Sprite who={who} px={3} />
+              <button
+                key={who}
+                type="button"
+                className={`cast-card${shown === who ? " on" : ""}`}
+                style={shown === who ? { borderColor: CAST[who].color } : undefined}
+                // Hover for a mouse, focus for a keyboard, click for a touch
+                // screen and to pin one open.
+                onMouseEnter={() => setShown(who)}
+                onMouseLeave={() => setShown(null)}
+                onFocus={() => setShown(who)}
+                onBlur={() => setShown(null)}
+                onClick={() => setShown(shown === who ? null : who)}
+                aria-pressed={shown === who}
+                aria-label={`${CAST[who].name}: ${ROLE_SHORT[who]}`}
+              >
+                <Sprite who={who} px={3} decorative />
                 <span className="pixel" style={{ fontSize: 9, color: CAST[who].color, textAlign: "center" }}>{CAST[who].name}</span>
-                <span className="muted" style={{ fontSize: 16, lineHeight: "17px", textAlign: "center" }}>
-                  {ROLE_SHORT[who]}
-                </span>
-              </div>
+                <span className="pixel muted" style={{ fontSize: 8, textAlign: "center" }}>{CAST[who].role}</span>
+              </button>
             ))}
           </div>
+          {/* Fixed height: the panel must not resize as the cursor moves. */}
+          <p className="cast-note" aria-live="polite">
+            {shown ? (
+              <>
+                <span className="pixel" style={{ fontSize: 9, color: CAST[shown].color }}>{CAST[shown].name} </span>
+                {ROLE_NOTE[shown]}
+              </>
+            ) : (
+              <span className="muted">
+                Eight agents hear every case. Point at one to see what it does — and what slice of the evidence it
+                is allowed to read.
+              </span>
+            )}
+          </p>
         </section>
       </div>
     </div>

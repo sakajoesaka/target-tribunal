@@ -29,12 +29,15 @@ export interface Beat {
   turn?: number;
 }
 
+// Text only. The tick, query and cross that used to sit in these strings are
+// drawn as 8x8 bitmaps instead (components/PixelMark), because a font glyph at
+// this size is an anti-aliased curve in the middle of a pixel-art scene.
 const STAMP_LABEL: Record<StampKind, string> = {
-  verified: "✓ Verified",
-  uncited: "? Uncited",
-  struck: "✗ Struck",
-  challenged: "✗ Unsupported",
-  overstated: "! Overstated",
+  verified: "Verified",
+  uncited: "Uncited",
+  struck: "Struck",
+  challenged: "Unsupported",
+  overstated: "Overstated",
   concession: "Concession",
   gavel: "Deliberating",
 };

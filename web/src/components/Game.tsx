@@ -7,6 +7,7 @@ import type { ModeId } from "@/lib/modes";
 import { applyEvent, streamTrial, type TrialRequest } from "@/lib/stream";
 import { emptyTrial, trialFromRun, type Run, type TrialState } from "@/lib/types";
 import { Courtroom } from "./Courtroom";
+import { CourtInSession } from "./CourtInSession";
 import { Discovery } from "./Discovery";
 import { Docket } from "./Docket";
 import { Help } from "./Help";
@@ -31,6 +32,8 @@ export function Game() {
   const [returnTo, setReturnTo] = useState<Screen>("lobby");
   // Where "? How it works" was opened from, so closing help goes back, not home.
   const [helpFrom, setHelpFrom] = useState<Screen>("intake");
+  // True while the court-in-session sweep plays over the courtroom.
+  const [opening, setOpening] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -55,9 +58,17 @@ export function Game() {
     showRun(recorded, "discovery");
   }, [showRun]);
 
+  /** Court is called into session on the way in, live or replayed. */
+  const enterCourt = useCallback(() => {
+    setOpening(true);
+    setScreen("trial");
+  }, []);
+
   const replay = useCallback((id: string) => {
     const saved = getRun(id);
-    if (saved) showRun(saved, "trial");
+    if (!saved) return;
+    showRun(saved, "trial");
+    setOpening(true);
   }, [showRun]);
 
   const startLive = useCallback(async (req: TrialRequest) => {
@@ -114,6 +125,9 @@ export function Game() {
     setScreen(returnTo);
   };
 
+  // Stable, so the sweep's effect is not torn down and restarted mid-animation.
+  const closeOpening = useCallback(() => setOpening(false), []);
+
   return (
     <Stage>
       {screen === "intake" && (
@@ -144,7 +158,7 @@ export function Game() {
         />
       )}
       {screen === "discovery" && trial && (
-        <Discovery trial={trial} onEnter={() => setScreen("trial")} onCancel={backFromTrial} />
+        <Discovery trial={trial} onEnter={enterCourt} onCancel={backFromTrial} />
       )}
       {screen === "trial" && trial && (
         <Courtroom trial={trial} beats={beats} step={step} setStep={setStep} onVerdict={() => setScreen("verdict")} />
@@ -153,10 +167,12 @@ export function Game() {
         <Verdict
           trial={trial}
           onReplay={() => { setStep(0); setScreen("trial"); }}
-          newLabel={returnTo === "docket" ? "← Back to the docket" : "← Back to reception"}
+          newLabel={returnTo === "docket" ? "← Docket" : "← Back"}
           onNew={backFromTrial}
         />
       )}
+      {/* Last, so it covers the page it is introducing. */}
+      {opening && screen === "trial" && <CourtInSession onDone={closeOpening} />}
     </Stage>
   );
 }

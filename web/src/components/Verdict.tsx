@@ -37,7 +37,7 @@ function Gavel() {
 }
 
 export function Verdict(
-  { trial, onReplay, onNew, newLabel = "New case" }:
+  { trial, onReplay, onNew, newLabel = "← Back" }:
   { trial: TrialState; onReplay: () => void; onNew: () => void; newLabel?: string },
 ) {
   const [pdfState, setPdfState] = useState<"idle" | "busy" | "error">("idle");
@@ -112,10 +112,13 @@ export function Verdict(
             <p style={{ margin: 0, fontSize: 23, lineHeight: "23px" }}>{firstSentences(v.rationale, 3)}</p>
           </div>
 
-          <div style={{ display: "flex", gap: 12, marginTop: "auto" }}>
-            <button type="button" className="btn btn-ghost" style={{ fontSize: 10 }} onClick={onReplay}>◀ Replay</button>
-            <button type="button" className="btn btn-ghost" style={{ fontSize: 10 }} onClick={onNew}>{newLabel}</button>
-            <button type="button" className="btn btn-primary" style={{ fontSize: 10, flex: 1 }} onClick={download} disabled={pdfState === "busy"} aria-live="polite">
+          {/* Three controls in 500px minus padding: the labels are kept short
+              and the padding tight so the row never has to wrap. */}
+          <div style={{ display: "flex", gap: 10, marginTop: "auto" }}>
+            <button type="button" className="btn btn-ghost" style={{ fontSize: 10, padding: "0 12px" }} onClick={onReplay}>◀ Replay</button>
+            <button type="button" className="btn btn-ghost" style={{ fontSize: 10, padding: "0 12px" }} onClick={onNew}>{newLabel}</button>
+            <button type="button" className="btn btn-primary" style={{ fontSize: 10, padding: "0 12px", flex: 1, minWidth: 0 }}
+              onClick={download} disabled={pdfState === "busy"} aria-live="polite">
               {pdfState === "busy" ? "Preparing…" : pdfState === "error" ? "Retry PDF" : "▼ PDF report"}
             </button>
           </div>

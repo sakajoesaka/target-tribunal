@@ -26,8 +26,10 @@ export const VOICE: Record<Who, number> = {
 };
 
 export const CAST: Record<Who, CastMember> = {
-  judge: { name: "Judge Owl", role: "Presiding", color: "var(--judge)", spot: { left: 362, h: 160 }, bubble: "below" },
-  clerk: { name: "The Clerk", role: "Checks the evidence", color: "var(--clerk)", spot: { left: 506, h: 200 }, bubble: "below" },
+  // The bench sits on the dais at the back, so both cones reach further down
+  // the stage than the advocates' do. Cone centres: judge 472, clerk 612.
+  judge: { name: "Judge Owl", role: "Presiding", color: "var(--judge)", spot: { left: 362, h: 232 }, bubble: "below" },
+  clerk: { name: "The Clerk", role: "Impartial", color: "var(--clerk)", spot: { left: 502, h: 232 }, bubble: "below" },
   bull: { name: "The Bull", role: "For", color: "var(--bull)", bubble: "above", spot: { left: 50, h: 320 } },
   bear: { name: "The Bear", role: "Against", color: "var(--bear)", bubble: "above", spot: { left: 674, h: 320 } },
   // witness stand: left 292, four 90px seats → seat centres 337, 427, 517, 607

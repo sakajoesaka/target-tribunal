@@ -9,6 +9,7 @@ import {
 } from "@/lib/prefs";
 import { CAST, CATEGORY_COLOR, VOICE, type Who } from "@/lib/cast";
 import type { TrialState } from "@/lib/types";
+import { PixelMark } from "./PixelMark";
 import { Sprite } from "./Sprite";
 import { Starfield } from "./Starfield";
 import { Hud } from "./Stage";
@@ -333,17 +334,23 @@ const Scene = memo(function Scene({ speaker, beat, talking, thoughts, thinking, 
         <div className="plaque pixel" aria-label={`Stage of the trial: ${plaqueText(beat.phase)}`}>{plaqueText(beat.phase)}</div>
         <div className="spot" aria-hidden="true" style={{ height: spot.h, transform: `translateX(${spot.left}px)` }} />
 
-        {actor("judge", 7, 416, 40)}
-        {actor("clerk", 5, 566, 60)}
-        <div className="wood" style={{ left: 272, top: 136, width: 400, height: 112 }}>
-          <span className="pixel" style={{ fontSize: 10, background: "var(--wood-lo)", padding: "8px 12px" }}>The Hon. Judge Owl</span>
-          <span className="pixel" style={{ fontSize: 8, color: "var(--clerk)" }}>Clerk: checks every citation</span>
+        {/* The raised dais the bench stands on. Without it the bench hung in
+            mid-air: the floor line is at 288 and the bench ended at 248, so
+            there was nothing underneath it. Both sit low enough to read as
+            seated at the bench rather than hovering over it. The judge and clerk are drawn
+            smaller than the advocates because they are further back. */}
+        <div className="dais" aria-hidden="true" />
+        {actor("judge", 6, 424, 138)}
+        {actor("clerk", 4, 580, 166)}
+        <div className="wood" style={{ left: 296, top: 196, width: 352, height: 92 }}>
+          <span className="pixel" style={{ fontSize: 9, background: "var(--wood-lo)", padding: "7px 10px" }}>The Hon. Judge Owl</span>
+          <span className="pixel" style={{ fontSize: 8, color: "var(--clerk)" }}>Clerk</span>
         </div>
 
         {actor("bull", 8, 96, 184)}
         <div className="wood" style={{ left: 72, top: 300, width: 176, height: 120 }}>
           <span className="pixel" style={{ fontSize: 12, color: "var(--ink)", background: "var(--bull)", padding: "6px 10px" }}>Bull</span>
-          <span style={{ fontSize: 20 }}>for the program</span>
+          <span style={{ fontSize: 20 }}>for</span>
         </div>
 
         {actor("bear", 8, 720, 184)}
@@ -360,7 +367,10 @@ const Scene = memo(function Scene({ speaker, beat, talking, thoughts, thinking, 
 
         {s && (
           <div key={beat.key} className="stamp" role="status" style={{ color: STAMP_COLOR[s.kind] }}>
-            <span className="pixel" style={{ fontSize: 16 }}>{s.label}</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <PixelMark kind={s.kind} size={30} />
+              <span className="pixel" style={{ fontSize: 16 }}>{s.label}</span>
+            </span>
             <span style={{ fontSize: 20, lineHeight: "20px", color: "var(--text)", textAlign: "center" }}>{s.detail}</span>
           </div>
         )}
