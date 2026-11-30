@@ -48,7 +48,9 @@ export function Docket({ initial, live, onTrial, onBack }: Props) {
 
   // Screen the starting disease once, so the page is never empty on arrival.
   useEffect(() => {
-    run(initial ?? "Parkinson disease");
+    // Deferred by a microtask: starting the fetch (and its `busy` flag) inside
+    // the effect body would make the first paint a cascading re-render.
+    void Promise.resolve().then(() => run(initial ?? "Parkinson disease"));
     return () => abort.current?.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- first paint only
   }, []);

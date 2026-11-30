@@ -2,26 +2,35 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildBeats } from "@/lib/beats";
+import { getRun, recordRun } from "@/lib/history";
+import type { ModeId } from "@/lib/modes";
 import { applyEvent, streamTrial, type TrialRequest } from "@/lib/stream";
 import { emptyTrial, trialFromRun, type Run, type TrialState } from "@/lib/types";
 import { Courtroom } from "./Courtroom";
 import { Discovery } from "./Discovery";
 import { Docket } from "./Docket";
+import { Help } from "./Help";
 import { Intake } from "./Intake";
+import { Lobby } from "./Lobby";
 import { Stage } from "./Stage";
 import { Verdict } from "./Verdict";
 
-type Screen = "intake" | "docket" | "discovery" | "trial" | "verdict";
+type Screen = "intake" | "lobby" | "help" | "docket" | "discovery" | "trial" | "verdict";
 type Health = { live: boolean; accessCodeRequired: boolean; model?: string };
 
 export function Game() {
   const [screen, setScreen] = useState<Screen>("intake");
+  const [mode, setMode] = useState<ModeId>("target");
   const [trial, setTrial] = useState<TrialState | null>(null);
   const [step, setStep] = useState(0);
   const [health, setHealth] = useState<Health | null>(null);
   const [intakeError, setIntakeError] = useState<string>();
   // the disease the docket is screening, kept so "back" from a trial returns to it
   const [docketDisease, setDocketDisease] = useState<string>();
+  // Which screen the courtroom was entered from, so "back" always returns there.
+  const [returnTo, setReturnTo] = useState<Screen>("lobby");
+  // Where "? How it works" was opened from, so closing help goes back, not home.
+  const [helpFrom, setHelpFrom] = useState<Screen>("intake");
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -34,12 +43,22 @@ export function Game() {
 
   const beats = useMemo(() => (trial ? buildBeats(trial) : []), [trial]);
 
-  const startDemo = useCallback(async () => {
-    const run: Run = await fetch("/demo/pcsk9.json").then((r) => r.json());
-    setTrial(trialFromRun(run));
+  const showRun = useCallback((r: Run, at: Screen) => {
+    abort.current?.abort();
+    setTrial(trialFromRun(r));
     setStep(0);
-    setScreen("discovery");
+    setScreen(at);
   }, []);
+
+  const startRecording = useCallback(async (path: string) => {
+    const recorded: Run = await fetch(path).then((r) => r.json());
+    showRun(recorded, "discovery");
+  }, [showRun]);
+
+  const replay = useCallback((id: string) => {
+    const saved = getRun(id);
+    if (saved) showRun(saved, "trial");
+  }, [showRun]);
 
   const startLive = useCallback(async (req: TrialRequest) => {
     abort.current?.abort();
@@ -50,51 +69,93 @@ export function Game() {
     setStep(0);
     setScreen("discovery");
     try {
-      await streamTrial(req, (ev) => setTrial((t) => (t ? applyEvent(t, ev) : t)), ctrl.signal);
+      await streamTrial(req, (ev) => {
+        setTrial((t) => (t ? applyEvent(t, ev) : t));
+        // File it the moment the verdict lands. Only a live trial reaches here,
+        // so a replay or the recording can never be saved a second time.
+        if (ev.type === "verdict") recordRun(ev.run as Run, mode);
+      }, ctrl.signal);
     } catch (e) {
       if (ctrl.signal.aborted) return;
       const msg = e instanceof Error ? e.message : String(e);
       setTrial((t) => (t && t.case ? { ...t, error: msg } : t));
-      setScreen((s) => (s === "discovery" ? (docketDisease ? "docket" : "intake") : s));
+      setScreen((s) => (s === "discovery" ? returnTo : s));
       setIntakeError(msg);
     }
-  }, [docketDisease]);
+  }, [returnTo, mode]);
+
+  const openMode = useCallback((m: ModeId) => {
+    setMode(m);
+    setDocketDisease(undefined);
+    setIntakeError(undefined);
+    setReturnTo("lobby");
+    setScreen("lobby");
+  }, []);
 
   const openDocket = useCallback((disease: string) => {
     setDocketDisease(disease);
+    setReturnTo("docket");
     setScreen("docket");
   }, []);
 
+  const openHelp = (from: Screen) => {
+    setHelpFrom(from);
+    setScreen("help");
+  };
+
   const toIntake = () => {
     abort.current?.abort();
-    setDocketDisease(undefined); // leaving intake-ward clears the docket we came from
+    setDocketDisease(undefined); // leaving mode-ward clears the docket we came from
     setScreen("intake");
+  };
+
+  const backFromTrial = () => {
+    abort.current?.abort();
+    setScreen(returnTo);
   };
 
   return (
     <Stage>
       {screen === "intake" && (
-        <Intake health={health} error={intakeError} busy={false} onStart={startLive} onDemo={startDemo}
-          onDocket={openDocket} />
+        <Intake health={health} onOpen={openMode} onHelp={() => openHelp("intake")} onReplay={replay} />
+      )}
+      {screen === "help" && (
+        <Help onBack={() => setScreen(helpFrom)} onOpen={openMode} />
+      )}
+      {screen === "lobby" && (
+        <Lobby
+          mode={mode}
+          health={health}
+          error={intakeError}
+          onStart={startLive}
+          onDocket={openDocket}
+          onRecording={startRecording}
+          onReplay={replay}
+          onHelp={() => openHelp("lobby")}
+          onBack={toIntake}
+        />
       )}
       {screen === "docket" && (
         <Docket
           initial={docketDisease}
           live={health?.live ?? false}
-          onTrial={(symbol, disease) => startLive({ target: symbol, disease, rounds: 2 })}
-          onBack={toIntake}
+          onTrial={(symbol, disease) => startLive({ target: symbol, disease, rounds: 2, fromScreen: true })}
+          onBack={() => setScreen("lobby")}
         />
       )}
       {screen === "discovery" && trial && (
-        <Discovery trial={trial} onEnter={() => setScreen("trial")} onCancel={toIntake} />
+        <Discovery trial={trial} onEnter={() => setScreen("trial")} onCancel={backFromTrial} />
       )}
       {screen === "trial" && trial && (
         <Courtroom trial={trial} beats={beats} step={step} setStep={setStep} onVerdict={() => setScreen("verdict")} />
       )}
       {screen === "verdict" && trial && (
-        <Verdict trial={trial} onReplay={() => { setStep(0); setScreen("trial"); }}
-          newLabel={docketDisease ? "← Back to the docket" : "New case"}
-          onNew={() => (docketDisease ? setScreen("docket") : toIntake())} />
+        <Verdict
+          trial={trial}
+          onReplay={() => { setStep(0); setScreen("trial"); }}
+          newLabel={returnTo === "docket" ? "← Back to the docket" : "← Back to reception"}
+          onNew={backFromTrial}
+        />
       )}
     </Stage>
   );

@@ -11,7 +11,7 @@ const INFO: Record<InvestigatorKey, { q: string; src: string }> = {
   chemist: { q: "Can we actually make a drug for it?", src: "Open Targets tractability + ChEMBL" },
   clinician: { q: "What happened in humans, and what failed?", src: "Open Targets drugs + ClinicalTrials.gov" },
 };
-const CATS: Category[] = ["biology", "genetics", "chemistry", "clinical", "safety"];
+const CATS: Category[] = ["biology", "genetics", "chemistry", "clinical", "safety", "attention"];
 
 export function Discovery({ trial, onEnter, onCancel }: { trial: TrialState; onEnter: () => void; onCancel: () => void }) {
   const ready = INVESTIGATORS.every((k) => trial.reports[k]) || !!trial.error;
@@ -99,7 +99,7 @@ export function Discovery({ trial, onEnter, onCancel }: { trial: TrialState; onE
               {total > 0 && counts.map(([c, n]) => <div key={c} style={{ width: `${(n / total) * 100}%`, background: CATEGORY_COLOR[c] }} />)}
             </div>
             <div className="muted" style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: 19 }}>
-              {counts.map(([c, n]) => <span key={c}>{c} {n}</span>)}
+              {counts.filter(([, n]) => n > 0).map(([c, n]) => <span key={c}>{c} {n}</span>)}
             </div>
             <div style={{ display: "flex", gap: 10 }}>
               <button type="button" className="btn btn-ghost" onClick={onCancel}>◀ Back</button>

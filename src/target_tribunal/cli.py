@@ -25,6 +25,10 @@ def main(argv: list[str] | None = None) -> None:
     j.add_argument("--rounds", "-r", type=int, default=2, help="Debate rounds (each = 2 LLM calls). Default 2")
     j.add_argument("--provider", choices=["gemini", "mock"], help="Override TRIBUNAL_PROVIDER")
     j.add_argument("--no-cache", action="store_true", help="Ignore cached LLM responses")
+    j.add_argument("--from-screen", action="store_true",
+                   help="Treat the target as one the neglect screen surfaced: enter its docket row "
+                        "into evidence and charge both sides with arguing whether the neglect is earned "
+                        "(requires --disease)")
 
     e = sub.add_parser("evidence", help="Gather and print the evidence ledger only (no LLM calls)")
     e.add_argument("target")
@@ -72,7 +76,10 @@ def main(argv: list[str] | None = None) -> None:
         llm = get_llm(settings, provider=args.provider, use_cache=not args.no_cache)
         print(f"Target Tribunal: {args.target} | {llm.name}:{llm.model} | {args.rounds} debate rounds "
               f"(~{4 + 2 * args.rounds + 1} LLM calls)")
-        run = run_case(args.target, args.disease, llm, settings, rounds=args.rounds)
+        if args.from_screen and not args.disease:
+            sys.exit("--from-screen needs --disease: the screen ranks targets within one disease.")
+        run = run_case(args.target, args.disease, llm, settings, rounds=args.rounds,
+                       from_screen=args.from_screen)
         out = save(run, settings.runs_dir)
         v = run.verdict
         print(f"\n{'=' * 60}\nVERDICT: {v.decision.upper()}  (confidence {v.confidence:.0%})\n{v.rationale}\n")

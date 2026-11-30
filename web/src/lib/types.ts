@@ -1,6 +1,8 @@
 // Mirrors the Python models in src/target_tribunal/models.py (the shape of run.json).
 
-export type Category = "biology" | "genetics" | "chemistry" | "clinical" | "safety";
+// "attention" exhibits come from the neglect screen: how much the field has
+// written about a target, not a property of the biology.
+export type Category = "biology" | "genetics" | "chemistry" | "clinical" | "safety" | "attention";
 
 export interface Evidence {
   id: string;

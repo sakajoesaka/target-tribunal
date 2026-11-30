@@ -60,6 +60,7 @@ const CATEGORY_LABEL: Record<Evidence["category"], string> = {
   chemistry: "Chemistry",
   clinical: "Clinical",
   safety: "Safety",
+  attention: "Attention",
 };
 
 const s = StyleSheet.create({

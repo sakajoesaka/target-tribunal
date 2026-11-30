@@ -35,18 +35,26 @@ def render_transcript(turns: list[DebateTurn]) -> str:
     return "\n\n".join(render_turn(t) for t in turns) or "(the debate has not started)"
 
 
-def run_debate(case_file: CaseFile, llm: LLM, rounds: int = 2, log=print) -> tuple[list[DebateTurn], list[CitationWarning]]:
+def run_debate(case_file: CaseFile, llm: LLM, rounds: int = 2, log=print,
+               briefs: dict[str, str] | None = None) -> tuple[list[DebateTurn], list[CitationWarning]]:
     turns: list[DebateTurn] = []
     warnings: list[CitationWarning] = []
-    for turn, warning in debate_turns(case_file, llm, rounds, log=log):
+    for turn, warning in debate_turns(case_file, llm, rounds, log=log, briefs=briefs):
         turns.append(turn)
         if warning:
             warnings.append(warning)
     return turns, warnings
 
 
-def debate_turns(case_file: CaseFile, llm: LLM, rounds: int = 2, log=print):
-    """Yield (turn, citation warning or None) one at a time, so callers can stream them."""
+def debate_turns(case_file: CaseFile, llm: LLM, rounds: int = 2, log=print,
+                 briefs: dict[str, str] | None = None):
+    """Yield (turn, citation warning or None) one at a time, so callers can stream them.
+
+    `briefs` maps a role ("bull", "bear", "judge") to a preamble explaining how
+    the case reached the court. Empty for a target someone nominated directly;
+    set when the target came off the neglect docket, so each side is charged
+    with arguing whether the neglect was earned (see screen.ScreenFinding).
+    """
     turns: list[DebateTurn] = []
     valid = case_file.evidence_ids()
     evidence, reports = case_file.evidence_block(), render_reports(case_file)
@@ -61,7 +69,7 @@ def debate_turns(case_file: CaseFile, llm: LLM, rounds: int = 2, log=print):
             prompt = prompts.DEBATER_TASK.format(
                 question=question(case_file), evidence=evidence, reports=reports,
                 transcript=render_transcript(turns), round=r, rounds=rounds,
-                instruction=_instruction(r, side),
+                instruction=_instruction(r, side), brief=(briefs or {}).get(side, ""),
             )
             arg = llm.complete(systems[side], prompt, Argument, temperature=0.6)
             warning = enforce(arg, valid, f"{side} r{r}")
@@ -80,13 +88,14 @@ def _instruction(round_: int, side: str) -> str:
     return "Give your opening statement. You may already rebut the Bull's opening in `rebuttals`."
 
 
-def judge(case_file: CaseFile, turns: list[DebateTurn], warnings: list[CitationWarning], llm: LLM, log=print) -> Verdict:
+def judge(case_file: CaseFile, turns: list[DebateTurn], warnings: list[CitationWarning], llm: LLM, log=print,
+          briefs: dict[str, str] | None = None) -> Verdict:
     log("• Judge is deliberating…")
     audit = "\n".join(f"- {w.agent} cited non-existent evidence IDs: {', '.join(w.invalid_ids)} (removed)" for w in warnings)
     prompt = prompts.JUDGE_TASK.format(
         question=question(case_file), evidence=case_file.evidence_block(), reports=render_reports(case_file),
         transcript=render_transcript(turns), audit=audit or "All citations were valid.",
-        clerk=render_findings(turns),
+        clerk=render_findings(turns), brief=(briefs or {}).get("judge", ""),
     )
     verdict = llm.complete(prompts.JUDGE_SYSTEM.format(rules=prompts.GROUND_RULES), prompt, Verdict, temperature=0.2)
     if w := enforce(verdict, case_file.evidence_ids(), "judge"):

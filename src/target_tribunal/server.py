@@ -37,6 +37,10 @@ class TrialRequest(BaseModel):
     disease: str | None = Field(default=None, max_length=120)
     rounds: int = Field(default=2, ge=1, le=3)
     accessCode: str | None = None
+    # True when the target came off the neglect docket. Only a flag: the server
+    # re-runs the screen itself, so no number or sentence from the browser ever
+    # reaches an agent's prompt.
+    fromScreen: bool = False
 
     @field_validator("target")
     @classmethod
@@ -96,7 +100,8 @@ def trial(req: TrialRequest) -> StreamingResponse:
 
     def events() -> Iterator[str]:
         try:
-            for ev in stream_case(req.target, req.disease, llm, settings, rounds=req.rounds):
+            for ev in stream_case(req.target, req.disease, llm, settings, rounds=req.rounds,
+                                  from_screen=req.fromScreen):
                 yield _sse(ev)
         except SystemExit as e:  # raised for user-facing problems, e.g. unknown gene
             yield _sse({"type": "error", "message": str(e)})

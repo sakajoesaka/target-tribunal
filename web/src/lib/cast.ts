@@ -43,4 +43,5 @@ export const CATEGORY_COLOR: Record<Category, string> = {
   chemistry: "#7fdbca",
   clinical: "#f2ecdc",
   safety: "#ff6b81",
+  attention: "#8aa0c8",
 };

@@ -5,6 +5,9 @@ export interface TrialRequest {
   disease?: string;
   rounds: number;
   accessCode?: string;
+  /** The target came off the neglect docket: the server re-runs the screen and
+   *  puts its finding into evidence. A flag only — no numbers are sent. */
+  fromScreen?: boolean;
 }
 
 type Event = { type: string; [k: string]: unknown };

@@ -33,8 +33,9 @@ from typing import Any, Literal
 
 from .cache import DiskCache
 from .config import Settings
+from .models import Evidence
 from .sources.http import Http
-from .sources.opentargets import OpenTargets
+from .sources.opentargets import WEB, OpenTargets
 
 Verdictish = Literal["overlooked", "hard", "pursued"]
 
@@ -230,3 +231,143 @@ def render(name: str, rows: list[ScreenRow], limit: int = 50) -> str:
     out.append("-" * 78)
     out.append("  " + "  ".join(f"{k}: {v}" for k, v in sorted(counts.items())))
     return "\n".join(out)
+
+
+# --------------------------------------------------------- into the courtroom --
+# A target that arrives from the docket carries a fact the ordinary case file
+# does not have: how little has been written about it, and where that put it
+# among its disease's other targets. Without it the court rediscovers the
+# biology but never addresses the actual question the screen raised — whether
+# the neglect was earned. These exhibits are built here, from the same numbers
+# the docket displayed, and entered into evidence like any other record.
+
+PILE_TITLE = {
+    "overlooked": "Overlooked",
+    "hard": "Neglected for a reason",
+    "pursued": "Already in development",
+}
+
+
+@dataclass
+class ScreenFinding:
+    """One docket row, with enough context to put it into evidence."""
+
+    row: ScreenRow
+    disease: str
+    efo_id: str
+    rank: int          # 1-based position in the docket
+    kept: int          # rows the docket kept
+    considered: int    # associated targets the screen looked at
+    busiest: tuple[str, int]  # the most-studied target the docket kept
+
+    # ------------------------------------------------------------- exhibits --
+    def evidence(self) -> list[Evidence]:
+        r = self.row
+        sym = r.symbol
+        src = "Target Tribunal neglect screen (Open Targets)"
+        target_url = f"{WEB}/target/{r.target_id}"
+        ev: list[Evidence] = []
+
+        def add(category: str, statement: str, data: dict, url: str = target_url) -> None:
+            ev.append(Evidence(id=f"NEG-{len(ev) + 1}", category=category, source=src,
+                               statement=statement, url=url, data=data))
+
+        first = f" (earliest {r.first_year})" if r.first_year else ""
+        busy_sym, busy_lit = self.busiest
+        add("attention",
+            f"Open Targets' curated literature index links {sym} to {r.literature:,} "
+            f"publications{first}. Scored on a log scale where {LIT_FLOOR} papers or fewer counts "
+            f"as no attention (0.00) and {LIT_CEILING:,} as a saturated field (1.00), that is an "
+            f"attention score of {r.attention:.2f}. For scale, the most-studied target on this "
+            f"disease's docket is {busy_sym} with {busy_lit:,} publications.",
+            {"literature": r.literature, "attention": r.attention, "firstYear": r.first_year,
+             "busiest": {"symbol": busy_sym, "literature": busy_lit}})
+
+        add("attention",
+            f"{sym} was not nominated by anyone: it was surfaced by a screen of the top "
+            f"{self.considered} targets Open Targets associates with {self.disease}, ranked by "
+            f"association score x (1 - attention). It placed {self.rank} of {self.kept} "
+            f"(association {r.evidence:.2f}, attention {r.attention:.2f}, neglect score "
+            f"{r.neglect:.2f}). This ranks how little studied a target is relative to its "
+            f"evidence; it is not a measure of how good a target it is.",
+            {"rank": self.rank, "of": self.kept, "considered": self.considered,
+             "evidence": r.evidence, "neglect": r.neglect},
+            f"{WEB}/disease/{self.efo_id}/associations")
+
+        add("attention",
+            f"The screen placed {sym} in the group \"{PILE_TITLE[r.verdict]}\": {self._pile_line()}",
+            {"pile": r.verdict, "reasons": r.reasons, "drugs": r.drugs, "handles": r.handles})
+
+        if r.family_others:
+            others = ", ".join(r.family_others)
+            add("biology",
+                f"{sym} stands in for the {r.family}* gene family on this disease's docket: "
+                f"{others} are also associated with {self.disease} at similar scores and were "
+                f"folded into this row. Symbols sharing a prefix are often subunits of one "
+                f"complex or members of one receptor family, so a programme against {sym} may be "
+                f"a programme against the whole family, or may need subunit selectivity.",
+                {"family": r.family, "members": r.family_others})
+        return ev
+
+    def _pile_line(self) -> str:
+        r = self.row
+        if r.verdict == "pursued":
+            return (f"{r.drugs} drug{'' if r.drugs == 1 else 's'} or clinical candidate"
+                    f"{'' if r.drugs == 1 else 's'} already act on it, so whatever else it is, "
+                    f"it is not neglected.")
+        if r.reasons:
+            return ("it is overlooked, and the data shows something that may explain why — "
+                    + "; ".join(r.reasons) + ".")
+        handles = ", ".join(r.handles) or "a tractable handle"
+        return ("it is overlooked and nothing in the data explains why: it is not flagged as a "
+                f"core essential gene, has no curated safety liability, and has a way in "
+                f"({handles}).")
+
+    # ---------------------------------------------------------- court brief --
+    def brief(self, role: str) -> str:
+        """The preamble each agent sees. Facts first, then that agent's charge."""
+        r = self.row
+        charge = {
+            "bull": (f"Your case must therefore include why {r.symbol} has been passed over. Argue "
+                     "that the neglect is ACCIDENTAL — attention followed the crowd, not the "
+                     "biology — and answer the screen's stated reason head on if it has one."),
+            "bear": (f"Your case must therefore include why {r.symbol} has been passed over. Argue "
+                     "that the neglect is EARNED: that the field's silence is itself a signal, and "
+                     "that the screen's stated reason is the real obstacle a programme would hit. "
+                     "Do not treat a low paper count as a fault on its own — say what the papers "
+                     "that exist, or the ones that were never written, imply."),
+            "judge": (f"Your rationale must state plainly whether the neglect of {r.symbol} is "
+                      "EARNED or ACCIDENTAL, and name the fact that settles it. A target can be "
+                      "worth pursuing precisely because it was overlooked, and it can be "
+                      "overlooked for a reason that still holds."),
+        }[role]
+        return (
+            "\n=== HOW THIS CASE REACHED THE COURT ===\n"
+            f"Nobody chose {r.symbol}. A neglect screen ranked the top {self.considered} targets "
+            f"Open Targets associates with {self.disease} by evidence x (1 - attention), and "
+            f"{r.symbol} came {self.rank} of {self.kept}: association score {r.evidence:.2f}, "
+            f"{r.literature:,} publications, {r.drugs} drug{'' if r.drugs == 1 else 's'} in "
+            f"development. The screen placed it in \"{PILE_TITLE[r.verdict]}\": {self._pile_line()}\n"
+            f"The screen's numbers are exhibits NEG-1 to NEG-3 in the case file; cite them like "
+            f"any other.\n{charge}\n"
+        )
+
+
+def find_target(disease: str, symbol: str, settings: Settings, top: int = 50,
+                log=print) -> ScreenFinding | None:
+    """Re-run the screen and locate one target on the resulting docket.
+
+    The screen is re-run rather than trusting numbers sent by a client: a
+    browser must not be able to put text of its choosing into an agent's
+    prompt. Open Targets responses are cached, so a docket opened moments ago
+    costs nothing to recompute. Returns None when the target is not on the
+    docket (ranked below `top`, or under the evidence floor).
+    """
+    efo_id, name, rows, _ = screen(disease, settings, top=top, log=log)
+    want = symbol.upper()
+    for i, r in enumerate(rows, 1):
+        if r.symbol.upper() == want:
+            busiest = max(rows, key=lambda x: x.literature)
+            return ScreenFinding(row=r, disease=name, efo_id=efo_id, rank=i, kept=len(rows),
+                                 considered=top, busiest=(busiest.symbol, busiest.literature))
+    return None

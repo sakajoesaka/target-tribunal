@@ -20,12 +20,21 @@ from .config import Settings
 from .llm import LLM
 from .models import CaseFile, TribunalRun
 from .report import to_markdown
+from .screen import find_target
 from .sources import gather
 
 Event = dict[str, Any]
 
 
-def stream_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, rounds: int = 2) -> Iterator[Event]:
+def stream_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, rounds: int = 2,
+                from_screen: bool = False) -> Iterator[Event]:
+    """Run one trial, yielding an event per agent as it finishes.
+
+    `from_screen` marks a target that came off the neglect docket. The screen is
+    then re-run server-side to find this target's row, which is entered into
+    evidence (NEG-*) and summarised in a brief for each debater and the judge,
+    so the court argues about the neglect instead of rediscovering the biology.
+    """
     logs: list[str] = []
 
     def flush() -> Iterator[Event]:
@@ -34,6 +43,24 @@ def stream_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, 
 
     yield {"type": "phase", "phase": "evidence"}
     case, evidence = gather(symbol, disease, settings, log=logs.append)
+
+    briefs: dict[str, str] = {}
+    if from_screen:
+        logs.append(f"• Neglect screen: locating {case.target_symbol} on the {case.disease} docket…")
+        finding = None
+        try:
+            finding = find_target(case.disease, case.target_symbol, settings, log=lambda *_: None)
+        except Exception as e:  # noqa: BLE001 - the trial is still valid without the brief
+            logs.append(f"  screen unavailable: {type(e).__name__}")
+        if finding:
+            exhibits = finding.evidence()
+            evidence += exhibits
+            briefs = {role: finding.brief(role) for role in ("bull", "bear", "judge")}
+            logs.append(f"  ranked {finding.rank} of {finding.kept}, "
+                        f"pile '{finding.row.verdict}': {len(exhibits)} exhibits")
+        else:
+            logs.append("  not on the current docket; the trial runs without a neglect brief")
+
     yield from flush()
     case_file = CaseFile(case=case, evidence=evidence)
     yield {"type": "case", "case": case.model_dump(), "evidence": [e.model_dump() for e in evidence]}
@@ -57,7 +84,7 @@ def stream_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, 
 
     yield {"type": "phase", "phase": "debate"}
     turns = []
-    for turn, w in debate_turns(case_file, llm, rounds, log=logs.append):
+    for turn, w in debate_turns(case_file, llm, rounds, log=logs.append, briefs=briefs):
         logs.clear()
         turns.append(turn)
         if w:
@@ -66,7 +93,7 @@ def stream_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, 
         yield {"type": "turn", "turn": turn.model_dump()}
 
     yield {"type": "phase", "phase": "verdict"}
-    verdict = judge(case_file, turns, warnings, llm, log=logs.append)
+    verdict = judge(case_file, turns, warnings, llm, log=logs.append, briefs=briefs)
     logs.clear()
     run = TribunalRun(
         case_file=case_file, debate=turns, verdict=verdict, warnings=warnings,
@@ -75,10 +102,11 @@ def stream_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, 
     yield {"type": "verdict", "run": run.model_dump()}
 
 
-def run_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, rounds: int = 2, log=print) -> TribunalRun:
+def run_case(symbol: str, disease: str | None, llm: LLM, settings: Settings, rounds: int = 2, log=print,
+             from_screen: bool = False) -> TribunalRun:
     labels = {"evidence": "[1/4] Gathering evidence", "investigation": "[2/4] Investigation",
               "debate": f"[3/4] Debate ({rounds} rounds)", "verdict": "[4/4] Verdict"}
-    for ev in stream_case(symbol, disease, llm, settings, rounds):
+    for ev in stream_case(symbol, disease, llm, settings, rounds, from_screen=from_screen):
         match ev["type"]:
             case "phase":
                 log("\n" + labels[ev["phase"]])

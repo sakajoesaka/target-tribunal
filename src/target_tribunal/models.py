@@ -14,7 +14,11 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-Category = Literal["biology", "genetics", "chemistry", "clinical", "safety"]
+# "attention" is how much the field has written about a target. It is not a
+# property of the biology, which is why it is its own category: the neglect
+# screen puts it into evidence so the court can argue about whether being
+# ignored is informative or accidental.
+Category = Literal["biology", "genetics", "chemistry", "clinical", "safety", "attention"]
 
 
 # ---------------------------------------------------------------- evidence --

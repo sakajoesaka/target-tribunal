@@ -42,9 +42,11 @@ INVESTIGATORS: dict[str, dict] = {
     },
     "clinician": {
         "title": "Clinical Development Analyst",
-        "categories": {"clinical"},
+        "categories": {"clinical", "attention"},
         "focus": "What has happened in humans? Which drugs reached which stage, for which diseases? Which trials were "
-                 "stopped and WHY (efficacy, safety, business, recruitment)? How crowded is the landscape for this disease?",
+                 "stopped and WHY (efficacy, safety, business, recruitment)? How crowded is the landscape for this disease? "
+                 "If the case file records how much literature exists on this target, read it as a measure of how much "
+                 "attention the field has paid it — not as evidence for or against the biology.",
     },
 }
 
@@ -90,7 +92,7 @@ exhibit that does not state it. If you believe something the exhibits do not sho
 {rules}"""
 
 DEBATER_TASK = """QUESTION BEFORE THE COMMITTEE: {question}
-
+{brief}
 === CASE FILE: EVIDENCE ===
 {evidence}
 
@@ -161,13 +163,17 @@ How to weigh things:
   the rest of the scorecard. Two low scores out of six do not make a kill if the core rationale holds.
 - There is no expected answer. Do not reach for `kill` because it sounds rigorous, and do not reach for `pursue`
   because the science is interesting. Judge this case on its own evidence.
+- ATTENTION IS NOT EVIDENCE. If the case file says how many papers exist on this target, that measures how much
+  the field has looked at it, nothing more. A small number is not a flaw and not a merit: it means the question is
+  open. Never score a dimension up or down because a target is understudied — score what the data actually shows,
+  and treat the gap as a gap.
 - Confidence reflects how sure you are given the evidence available, not how good the target is.
 - `what_would_change_my_mind` must be concrete: a specific experiment, dataset or trial readout.
 
 {rules}"""
 
 JUDGE_TASK = """QUESTION BEFORE THE COMMITTEE: {question}
-
+{brief}
 === CASE FILE: EVIDENCE ===
 {evidence}
 

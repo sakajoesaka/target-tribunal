@@ -39,6 +39,8 @@ uv run tribunal evidence PCSK9                       # inspect the evidence ledg
 uv run tribunal judge PCSK9 -d hypercholesterolemia  # full tribunal (~9 LLM calls)
 uv run tribunal judge CETP -d "coronary artery disease" --rounds 1
 uv run tribunal judge PCSK9 --provider mock          # offline dry run, no key needed
+uv run tribunal screen "Parkinson disease"           # rank a disease's targets by neglect (no LLM)
+uv run tribunal judge GIGYF1 -d "type 2 diabetes mellitus" --from-screen   # with the neglect brief
 uv run tribunal models                               # models your key can use
 uv run pytest                                        # offline tests
 ```
@@ -85,6 +87,7 @@ src/target_tribunal/
   agents/      prompts.py (all prompts), investigators, debate + judge, citation enforcement
   llm/         provider interface; gemini.py, mock.py (add claude.py here later)
   models.py    Pydantic schemas: evidence, case file, findings, arguments, verdict
+  screen.py    the neglect screen: a disease's targets ranked, and the brief a docket target carries
   pipeline.py  gather → investigate → debate → judge → save
   cli.py       `tribunal` command
 ```
@@ -96,5 +99,6 @@ Implement `LLM._complete()` in `llm/claude.py` (same signature as `gemini.py`) a
 ## Roadmap
 - [x] Phase 1–2: evidence ledger, investigators, Bull/Bear debate, Judge
 - [ ] Phase 3: Safety red-team witness and trial-failure Historian in the debate
-- [ ] Phase 4: other entry points: drug → repurposing, disease → neglected targets, NCT ID → post-mortem
+- [x] Phase 4a: disease → neglected targets (the docket), its finding entered into evidence
+- [ ] Phase 4b: other entry points: drug → repurposing, NCT ID → post-mortem
 - [ ] Phase 5: web UI (TypeScript) reading `run.json`, plus an evaluation harness over known cases
