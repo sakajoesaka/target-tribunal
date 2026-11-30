@@ -177,6 +177,13 @@ a { color: var(--judge); }
   from { opacity: 0; transform: translate(-50%, 10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
+.thought-text {
+  font-size: 19px; line-height: 19px;
+  /* long asides scroll instead of being cut off; the box itself cannot grow
+     without leaving the scene, so the text takes the overflow */
+  max-height: 152px; overflow-y: auto; padding-right: 2px;
+  overscroll-behavior: contain;
+}
 .thought-bubble.above { bottom: calc(100% + 12px); }
 .thought-bubble.below { top: calc(100% + 12px); }
 /* the little pointer, on whichever edge faces the character */

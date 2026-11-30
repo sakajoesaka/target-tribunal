@@ -119,14 +119,15 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
     }
     if (!atEnd) {
       setFocus(null);
-      setThinking(null);
+      // `thinking` deliberately survives: an open bubble stays open and its
+      // text follows that character's latest thought, so the reader does not
+      // have to re-click them after every line.
       setStep(step + 1);
     } else if (canFinish) onVerdict();
   };
   const back = () => {
     if (step > 0) {
       setFocus(null);
-      setThinking(null);
       setStep(step - 1);
     }
   };
@@ -289,10 +290,8 @@ function Actor({
       {open && thought && (
         <div className={`thought-bubble ${CAST[who].bubble}`} role="status">
           <span className="pixel" style={{ fontSize: 8, color: CAST[who].color }}>{CAST[who].name} is thinking</span>
-          <span style={{ fontSize: 19, lineHeight: "19px" }}>
-            {/* kept short enough to fit the box, which cannot grow without clipping */}
-            {thought.length > 158 ? `${thought.slice(0, 156).trimEnd()}…` : thought}
-          </span>
+          {/* scrolls rather than truncating: a long aside is worth reading in full */}
+          <div className="thought-text pixel-scroll">{thought}</div>
         </div>
       )}
     </div>
