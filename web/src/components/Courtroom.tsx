@@ -48,10 +48,12 @@ interface Props {
   beats: Beat[];
   step: number;
   setStep: (n: number) => void;
+  /** True while the court-in-session sweep is still covering the screen. */
+  hold?: boolean;
   onVerdict: () => void;
 }
 
-export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
+export function Courtroom({ trial, beats, step, setStep, hold = false, onVerdict }: Props) {
   const beat = beats[Math.min(step, beats.length - 1)];
   const [typed, setTyped] = useState(0); // characters revealed
   const [focus, setFocus] = useState<string | null>(null);
@@ -63,7 +65,10 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
   const [thinking, setThinking] = useState<Who | null>(null);
 
   const atEnd = step >= beats.length - 1;
-  const typing = !!beat && typed < beat.text.length;
+  // Under the sweep nothing is revealed at all; the typewriter starts over
+  // the moment `hold` clears.
+  const shown = hold ? 0 : typed;
+  const typing = !!beat && shown < beat.text.length;
   const canFinish = atEnd && !!trial.verdict;
   const waiting = atEnd && !trial.verdict ? (trial.error ? null : waitingOn(trial)) : null;
 
@@ -80,6 +85,11 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
   const line = beat ? { key: beat.key, text: beat.text, who: beat.who } : null;
   useEffect(() => {
     if (!line) return;
+    // Nobody speaks behind the curtain. The courtroom mounts under the
+    // court-in-session sweep, so without this the first line types itself out
+    // — blips and all — while the doors are still shut. The effect runs again
+    // when `hold` clears, and the line starts from the beginning.
+    if (hold) return;
     if (reduced.current) {
       setTyped(line.text.length);
       return;
@@ -87,7 +97,7 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
     setTyped(0);
     skipped.current = false;
     let raf = 0;
-    let shown = 0;
+    let blipped = 0; // characters already sounded (not the same as drawn)
     let lastBlip = 0;
     const cps = SPEEDS[speed].cps;
     const rate = VOICE[line.who] ?? 1;
@@ -97,22 +107,23 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
       const n = Math.min(line.text.length, Math.floor(((now - start) / 1000) * cps));
       // Never move backwards: a skip (typed = full length) must not be undone by the next frame.
       setTyped((prev) => (n > prev ? n : prev));
-      if (n > shown) {
+      if (n > blipped) {
         const ch = line.text[n - 1];
         if (now - lastBlip >= BLIP_MS && ch && ch.trim()) {
           lastBlip = now;
           play("blip", { rate: rate * (0.97 + Math.random() * 0.06), gain: 0.5 });
         }
-        shown = n;
+        blipped = n;
       }
       if (n < line.text.length) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- identity, not the object
-  }, [line?.key, line?.text, line?.who, speed]);
+  }, [line?.key, line?.text, line?.who, speed, hold]);
 
   const next = () => {
+    if (hold) return; // the sweep is still covering the courtroom
     if (typing) {
       skipped.current = true; // stops the typewriter loop, and with it the blips
       setTyped(beat.text.length);
@@ -127,6 +138,7 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
     } else if (canFinish) onVerdict();
   };
   const back = () => {
+    if (hold) return;
     if (step > 0) {
       setFocus(null);
       setStep(step - 1);
@@ -158,10 +170,10 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
 
   // Autoplay: advance 1.8s after a line finishes typing.
   useEffect(() => {
-    if (!autoplay || typing || (atEnd && !canFinish)) return;
+    if (hold || !autoplay || typing || (atEnd && !canFinish)) return;
     const t = setTimeout(() => nextRef.current(), 1800);
     return () => clearTimeout(t);
-  }, [autoplay, typing, atEnd, canFinish, step]);
+  }, [hold, autoplay, typing, atEnd, canFinish, step]);
 
   // Recomputed only when the step changes, not on every typed character.
   const thoughts = useMemo(() => thoughtsAt(trial, beats, step), [trial, beats, step]);
@@ -202,7 +214,7 @@ export function Courtroom({ trial, beats, step, setStep, onVerdict }: Props) {
               </div>
               <p className="dialogue-text" aria-live="polite">
                 <span className="sr-only">{beat.text}</span>
-                <span aria-hidden="true">{beat.text.slice(0, typed)}</span>
+                <span aria-hidden="true">{beat.text.slice(0, shown)}</span>
                 {!typing && <span className="blink" aria-hidden="true" style={{ color: sp.color }}> ▼</span>}
               </p>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }} onClick={(e) => e.stopPropagation()}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { setMusic } from "@/lib/audio";
 import { buildBeats } from "@/lib/beats";
 import { getRun, recordRun } from "@/lib/history";
 import type { ModeId } from "@/lib/modes";
@@ -45,6 +46,13 @@ export function Game() {
   }, []);
 
   const beats = useMemo(() => (trial ? buildBeats(trial) : []), [trial]);
+
+  // The courtroom bed covers the trial and the ruling; everything on the way
+  // in keeps the title theme. Nothing can actually sound until the first
+  // click, so this only records the wish until then (see lib/audio).
+  useEffect(() => {
+    setMusic(screen === "trial" || screen === "verdict" ? "court" : "theme");
+  }, [screen]);
 
   const showRun = useCallback((r: Run, at: Screen) => {
     abort.current?.abort();
@@ -161,7 +169,8 @@ export function Game() {
         <Discovery trial={trial} onEnter={enterCourt} onCancel={backFromTrial} />
       )}
       {screen === "trial" && trial && (
-        <Courtroom trial={trial} beats={beats} step={step} setStep={setStep} onVerdict={() => setScreen("verdict")} />
+        <Courtroom trial={trial} beats={beats} step={step} setStep={setStep}
+          hold={opening} onVerdict={() => setScreen("verdict")} />
       )}
       {screen === "verdict" && trial && (
         <Verdict
